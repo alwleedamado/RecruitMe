@@ -1,13 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StyleClassModule } from 'primeng/styleclass';
 import { Router, RouterModule } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { ButtonModule } from 'primeng/button';
 import {AppFloatingConfigurator} from "@/app/layout/component/app.floatingconfigurator";
+import { AuthService } from '@/app/core/services/auth.service';
+import { Menu } from 'primeng/menu';
+import { MenuItem } from 'primeng/api';
 
 @Component({
     selector: 'topbar-widget',
-    imports: [RouterModule, StyleClassModule, ButtonModule, RippleModule, AppFloatingConfigurator],
+    imports: [RouterModule, StyleClassModule, ButtonModule, RippleModule, AppFloatingConfigurator, Menu],
     template: `<a class="flex items-center" href="#">
             <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-12 mr-2">
                 <path
@@ -57,12 +60,41 @@ import {AppFloatingConfigurator} from "@/app/layout/component/app.floatingconfig
                 </li>
             </ul>
             <div class="flex border-t lg:border-t-0 border-surface py-4 lg:py-0 mt-4 lg:mt-0 gap-2">
-                <button pButton pRipple label="Login" routerLink="/auth/login" [rounded]="true" [text]="true"></button>
-                <button pButton pRipple label="Register" routerLink="/auth/login" [rounded]="true"></button>
-                <app-floating-configurator [float]="false"/>
+                @if (!authenticated) {
+                    <button pButton pRipple label="Login" routerLink="/auth/login" [rounded]="true" [text]="true"></button>
+                    <button pButton pRipple label="Register" routerLink="/auth/register" [rounded]="true"></button>
+                } @else {
+                    <p-menu #menu [model]="items" [popup]="true" styleClass="w-40" />
+                    <button type="button" class="layout-topbar-action" (click)="menu.toggle($event)">
+                        <i class="pi pi-user"></i>
+                        <span>{{ authService.fullName() }}</span>
+                    </button>
+                }
+                <app-floating-configurator [float]="false" />
             </div>
         </div> `
 })
-export class TopbarWidget {
-    constructor(public router: Router) {}
+export class TopbarWidget implements OnInit {
+    protected router = inject(Router);
+    protected authService = inject(AuthService);
+    protected authenticated: boolean = false;
+
+    items: MenuItem[] = [
+        {
+            label: 'My Account',
+            items: [
+                { label: 'Dashboard', icon: 'pi pi-home', routerLink: '/dashboard' },
+                { label: 'Profile', icon: 'pi pi-user', routerLink: '/profile' },
+                { label: 'Log out', icon: 'pi pi-door', command: () => this.logout() }
+            ]
+        }
+    ];
+
+    ngOnInit(): void {
+        this.authenticated = this.authService.isAuthenticated();
+    }
+
+    async logout() {
+        await this.authService.logout();
+    }
 }
