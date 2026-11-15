@@ -18,7 +18,7 @@ public class CreateHrValidator : AbstractValidator<RegisterHrRequest>
         RuleFor(x => x.Password)
             .NotEmpty()
             .WithMessage("Password is required");
-        RuleFor(x => x.HireDate)
+        RuleFor(x => x.HiredDate)
             .NotNull()
             .WithMessage("HireDate is required");
         RuleFor(x => x.Salary)

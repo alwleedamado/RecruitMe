@@ -6,7 +6,7 @@ import { JobPostingDto } from '@/app/models/jobPosting.model';
 
 @Injectable()
 export class JobPostingService extends DataService<JobPostingDto> {
-    protected endpoint: string = 'jobPostings';
+    protected endpoint: string = 'jobs';
     constructor(httpClient: HttpClient) {
         super(httpClient);
     }

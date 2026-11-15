@@ -18,10 +18,7 @@ public class AuthenticationController(
     {
         await applicantService.CreateApplicantAsync(request, cancellationToken);
 
-        return Ok(new
-        {
-            Message = "Applicant registered successfully."
-        });
+        return Ok();
     }
 
     [HttpPost("login")]
@@ -40,7 +37,7 @@ public class AuthenticationController(
     {
         return Ok(new
         {
-            UserId = User.FindFirst(
+            Id = User.FindFirst(
                 System.Security.Claims.ClaimTypes.NameIdentifier)
                 ?.Value,
 
@@ -48,7 +45,7 @@ public class AuthenticationController(
                 System.Security.Claims.ClaimTypes.Email)
                 ?.Value,
 
-            Name = User.FindFirst(
+            FullName = User.FindFirst(
                 System.Security.Claims.ClaimTypes.Name)
                 ?.Value,
 

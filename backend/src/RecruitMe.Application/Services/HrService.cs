@@ -25,7 +25,7 @@ public class HrService(IUnitOfWork unitOfWork,
         var hr = new Hr
         {
             IdentityId = id,
-            HiredDate = request.HireDate,
+            HiredDate = request.HiredDate,
             Salary = request.Salary,
             CreatedAt = DateTime.UtcNow,
             CreatedBy = currentUserService.UserId!
@@ -50,5 +50,12 @@ public class HrService(IUnitOfWork unitOfWork,
     {
         var entities = await unitOfWork.HrRepository.GetEmployees(cancellationToken);
         return entities;
+    }
+
+    public async Task UpdateEmployee(UpdateHr hr, CancellationToken ct)
+    {
+        var entity = await unitOfWork.HrRepository.GetByIdAsync(hr.Id) ?? throw new InvalidOperationException("Employee not found");
+        mapper.Map(hr, entity);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 }

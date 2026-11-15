@@ -9,4 +9,5 @@ public interface IHrService
     Task<HrDto> CreateHrAsync(RegisterHrRequest hr, CancellationToken cancellationToken);
     Task<HrDto> GetByIdAsync(int id);
     Task<List<HrDto>> GetAllAsync(CancellationToken cancellationToken);
+    Task UpdateEmployee(UpdateHr hr, CancellationToken ct);
 }

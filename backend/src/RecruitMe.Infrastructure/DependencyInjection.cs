@@ -24,7 +24,7 @@ public static class DependencyInjection
         {
             options.UseSqlServer(
                 configuration.GetConnectionString(
-                    "DefaultConnection"));
+                    "DefaultConnection"), op => op.EnableRetryOnFailure());
         });
 
         services.AddIdentity<ApplicationUser, IdentityRole>(

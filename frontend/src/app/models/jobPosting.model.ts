@@ -5,7 +5,7 @@ export interface JobPostingDto {
     requriements: string;
     jobType: string;
     location?: string;
-    endOn: Date;
+    endsOn: Date;
 }
 
 export interface CreateJobPosting {
@@ -14,7 +14,7 @@ export interface CreateJobPosting {
     requriements: string;
     jobType: string;
     location?: string;
-    endOn: Date;
+    endsOn: Date;
 }
 
 export interface UpdateJobPosting extends CreateJobPosting {
@@ -24,7 +24,7 @@ export interface UpdateJobPosting extends CreateJobPosting {
     requriements: string;
     jobType: string;
     location?: string;
-    endOn: Date;
+    endsOn: Date;
 }
 
 export enum JobType {

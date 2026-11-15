@@ -5,7 +5,7 @@ public class RegisterHrRequest(string fullName, string email,decimal salary, Dat
     public string FullName { get; init; } = fullName;
     public string Email { get; init; } = email;
     public decimal Salary { get; init; } = salary;
-    public DateTime HireDate { get; init; } = hireDate;
+    public DateTime HiredDate { get; init; } = hireDate;
     public string Password { get; init; } = password;
 
     public void Deconstruct(out string fullName, out string email, out decimal salary, out DateTime hireDate, out string password)
@@ -13,7 +13,7 @@ public class RegisterHrRequest(string fullName, string email,decimal salary, Dat
         fullName = this.FullName;
         email = this.Email;
         salary = this.Salary;
-        hireDate = this.HireDate;
+        hireDate = this.HiredDate;
         password = this.Password;
     }
 }
@@ -46,11 +46,12 @@ public class HrDto
     }
 }
 
-public class UpdateHr(int id, string fullName, string email)
+public class UpdateHr(int id, string fullName, string email, DateTime hiredDate)
 {
     public int Id { get; init; } = id;
     public string FullName { get; init; } = fullName;
     public string Email { get; init; } = email;
+    public DateTime HiredDate { get; set; } = hiredDate;
 
     public void Deconstruct(out int id, out string fullName, out string email)
     {

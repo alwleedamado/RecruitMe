@@ -10,6 +10,18 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories;
 
 internal class ApplicantRepository(ApplicationDbContext context) : RepositoryBase<Applicant>(context), IApplicantRepository
 {
+    public async Task<List<ApplicantDto>> GetApplicants(CancellationToken ct)
+    {
+        var applicants = from applicant in Context.Applicants
+                         join user in Context.Users on applicant.IdentityId equals user.Id
+                         select new ApplicantDto()
+                         {
+                             Id = applicant.Id,
+                             FullName = user.FullName,
+                             Email = user.Email!,
+                         };
+        return await applicants.ToListAsync(ct);
+    }
     public async Task AddExperienceAsync(int id, WorkExperience entity)
     {
         var applicant = await Context.Applicants.SingleAsync(a => a.Id == id);
@@ -23,5 +35,20 @@ internal class ApplicantRepository(ApplicationDbContext context) : RepositoryBas
             .Include(x => x.WorkExperiences)
             .SingleAsync(x => x.IdentityId == identity, cancellationToken);
         return applicant;
+    }
+
+    public async Task<ApplicantDto> GetApplicantById(int id)
+    {
+        var entity = from applicant in Context.Applicants
+                     join user in Context.Users on applicant.IdentityId equals user.Id
+                     select new ApplicantDto()
+                     {
+                         Id = applicant.Id,
+                         FullName = user.FullName,
+                         Email = user.Email!,
+                     };
+        var dto = await entity.FirstAsync();
+        return dto;
+
     }
 }

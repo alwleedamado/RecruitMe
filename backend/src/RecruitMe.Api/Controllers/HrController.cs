@@ -7,6 +7,7 @@ namespace RecruitMe.Api.Controllers;
 
 [ApiController]
 [Route("api/hr")]
+[Authorize]
 public class HrController(IHrService hrService) : ControllerBase
 {
     [HttpGet("")]
@@ -32,9 +33,12 @@ public class HrController(IHrService hrService) : ControllerBase
         return Ok(ret);
     }
 
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdateHr hr)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateHr hr, CancellationToken ct)
     {
-        return Ok();
+        if (id != hr.Id)
+            return BadRequest();
+        await hrService.UpdateEmployee(hr, ct);
+        return NoContent();
     }
 }

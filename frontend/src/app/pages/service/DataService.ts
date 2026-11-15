@@ -11,7 +11,7 @@ export abstract class DataService<T extends {id: number}> {
     list = signal<T[]>([]);
     loading = signal(false);
 
-    constructor(protected httpClient: HttpClient) {}
+    protected constructor(protected httpClient: HttpClient) {}
 
     loadList() {
         this.httpClient.get<T[]>(`${this.apiUrl}/${this.endpoint}`).subscribe({

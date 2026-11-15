@@ -46,21 +46,21 @@ namespace RecruitMe.Application.Services
             await unitOfWork.SaveChangesAsync(ct);
         }
 
-        public async Task<List<ApplicantDto>> GetAllApplicantsAsync()
+        public async Task<List<ApplicantDto>> GetAllApplicantsAsync(CancellationToken ct)
         {
-            var entities = await unitOfWork.ApplicantRepository.GetAllAsync();
+            var entities = await unitOfWork.ApplicantRepository.GetApplicants(ct);
             var mapped = mapper.Map<List<ApplicantDto>>(entities);
             return mapped;
         }
 
         public async Task<ApplicantDto?> GetApplicantByIdAsync(int id)
         {
-            var entity = await unitOfWork.ApplicantRepository.GetByIdAsync(id);
+            var entity = await unitOfWork.ApplicantRepository.GetApplicantById(id);
             if (entity == null)
             {
                 return null;
             }
-            return mapper.Map<ApplicantDto>(entity);
+            return entity;
         }
 
         public async Task UpdateExperienceAsync(UpdateExperienceRequest workExperienceDto, CancellationToken ct)

@@ -20,6 +20,8 @@ public static class DependencyInjection
         services.AddTransient<IApplicantService, ApplicantService>();
 
         services.AddTransient<IJobPostingService, JobPostingService>();
+
+        services.AddTransient<IApplicationService, ApplicationService>();
         
         return services;
     }
