@@ -13,9 +13,10 @@ export interface ApplicantDto {
 }
 
 export interface WorkExperienceDto {
+    id: number;
     companyName: string;
     description: string;
     startDate?: string;
     endDate?: string;
-    applicaId: number;
+    applicantId: number;
 }

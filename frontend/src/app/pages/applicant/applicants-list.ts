@@ -1,8 +1,8 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table, TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
@@ -18,21 +18,10 @@ import { TagModule } from 'primeng/tag';
 import { InputIconModule } from 'primeng/inputicon';
 import { IconFieldModule } from 'primeng/iconfield';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { filter, from, map } from 'rxjs';
-import { concatMap, toArray } from 'rxjs/operators';
 import { ApplicantService } from '../service/applicant.service';
 import { ApplicantDto } from '@/app/models/applicant.model';
+import { Router } from '@angular/router';
 
-interface Column {
-    field: string;
-    header: string;
-    customExportHeader?: string;
-}
-
-interface ExportColumn {
-    title: string;
-    dataKey: string;
-}
 
 @Component({
     selector: 'app-applicants',
@@ -55,25 +44,13 @@ interface ExportColumn {
         TagModule,
         InputIconModule,
         IconFieldModule,
-        ConfirmDialogModule,
-        ReactiveFormsModule
+        ConfirmDialogModule
     ],
     template: `
-        <p-toolbar styleClass="mb-6">
-            <ng-template #start>
-                <p-button severity="secondary" label="Delete" icon="pi pi-trash" outlined (onClick)="deleteSelected()" [disabled]="!selectedApplicants || !selectedApplicants.length" />
-            </ng-template>
-
-            <ng-template #end>
-                <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />
-            </ng-template>
-        </p-toolbar>
-
         <p-table
             #dt
             [value]="applicants()"
             [rows]="10"
-            [columns]="cols"
             [paginator]="true"
             [globalFilterFields]="['fullName', 'email']"
             [tableStyle]="{ 'min-width': '75rem' }"
@@ -86,9 +63,9 @@ interface ExportColumn {
         >
             <ng-template #caption>
                 <div class="flex items-center justify-between">
-                    <h5 class="m-0">Manage Products</h5>
+                    <h5 class="m-0">Manage Applicants</h5>
                     <p-iconfield>
-                        <p-inputicon styleClass="pi pi-search" />
+                        <p-inputicon class="pi pi-search" />
                         <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
                     </p-iconfield>
                 </div>
@@ -125,34 +102,28 @@ interface ExportColumn {
             </ng-template>
         </p-table>
 
-        <p-confirmdialog [style]="{ width: '450px' }" />
+        <p-confirm-dialog [style]="{ width: '450px' }" />
     `,
     providers: [MessageService, ApplicantService, ConfirmationService]
 })
 export class Applicants implements OnInit {
     applicants = signal<ApplicantDto[]>([]);
-
     selectedApplicants!: ApplicantDto[] | null;
-
-    currentApplicant = signal<ApplicantDto>({} as ApplicantDto);
-
     @ViewChild('dt') dt!: Table;
 
-    exportColumns!: ExportColumn[];
-
-    cols!: Column[];
+    private applicantService =  inject(ApplicantService)
+    private router = inject(Router);
 
     constructor(
-        private applicantService: ApplicantService,
-        private messageService: MessageService,
-        private confirmationService: ConfirmationService
+
     ) {}
 
-    exportCSV() {
-        this.dt.exportCSV();
+    loadData() {
+        this.applicantService.loadList();
     }
 
     ngOnInit() {
+        this.loadData();
         this.applicants = this.applicantService.list;
     }
 
@@ -160,30 +131,7 @@ export class Applicants implements OnInit {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
-    deleteSelected() {
-        this.confirmationService.confirm({
-            message: 'Are you sure you want to delete the selected applicants?',
-            header: 'Confirm',
-            icon: 'pi pi-exclamation-triangle',
-            accept: async () => {
-                from(this.selectedApplicants || [])
-                    .pipe(
-                        filter((x) => x !== null),
-                        map((employee) => employee!.id),
-                        concatMap((id) => this.applicantService.delete(id)),
-                        toArray()
-                    )
-                    .subscribe((employee) => {
-                        this.messageService.add({
-                            severity: 'success',
-                            summary: 'Successful',
-                            detail: 'Employee Deleted',
-                            life: 3000
-                        });
-                    });
-            }
-        });
+    protected async viewApplicant(id: number) {
+        await this.router.navigate(['dashboard', 'applicant-details', id]);
     }
-
-    viewApplicant(id: number) {}
 }
