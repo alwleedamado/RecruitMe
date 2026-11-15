@@ -1,7 +1,7 @@
-import { AuthService } from '../service/auth.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
@@ -43,21 +43,23 @@ import { AppFloatingConfigurator } from '../../layout/component/app.floatingconf
 
                         <div>
                             <form [formGroup]="form">
-                            <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
-                            <input pInputText formControlName="email" id="email1" type="text" placeholder="Email address" class="w-full md:w-120 mb-8" />
+                                <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
+                                <input pInputText formControlName="email" id="email1" type="text" placeholder="Email address" class="w-full md:w-120 mb-8" />
 
-                            <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Password</label>
-                            <p-password formControlName="password" id="password1" placeholder="Password" [toggleMask]="true" styleClass="mb-4" [fluid]="true" [feedback]="false"></p-password>
+                                <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Password</label>
+                                <p-password formControlName="password" id="password1" placeholder="Password" [toggleMask]="true" styleClass="mb-4" [fluid]="true" [feedback]="false"></p-password>
 
-                            <div class="flex items-center justify-between mt-2 mb-8 gap-8">
-                                <div class="flex items-center">
-                                    <p-checkbox formControlName="rememberMe" id="rememberme1" binary class="mr-2"></p-checkbox>
-                                    <label for="rememberme1">Remember me</label>
+                                <div class="flex items-center justify-between mt-2 mb-8 gap-8">
+                                    <div class="flex items-center">
+                                        <p-checkbox formControlName="rememberMe" id="rememberMe" binary class="mr-2"></p-checkbox>
+                                        <label for="rememberMe">Remember me</label>
+                                    </div>
+                                    <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Forgot password?</span>
                                 </div>
-                                <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Forgot password?</span>
-                            </div>
-                            <p-button (click)="login()" label="Sign In" styleClass="w-full" type="submit"></p-button>
-</form>
+                                <p-button (click)="login()" label="Sign In" styleClass="w-full" type="submit"></p-button>
+                            </form>
+                            <span class="font-medium no-underline ml-4 text-right cursor-pointer text-primary mt-4"><a [routerLink]="['/auth/register']">Register</a></span>
+
                         </div>
                     </div>
                 </div>
@@ -76,24 +78,29 @@ export class Login {
 
     router = inject(Router);
 
+    activatedRoute = inject(ActivatedRoute);
+
     fb = inject(FormBuilder);
 
     form: FormGroup;
-    
+
+    private readonly redirectTo: string | null = null;
     constructor() {
         this.form = this.fb.group({
             email: ['', [Validators.required, Validators.email]],
             password: ['', [Validators.required]],
             rememberMe: null
-        })
+        });
+        this.redirectTo = this.activatedRoute.snapshot.queryParamMap.get("redirectTo");
     }
+
     login(): void {
-        const {email, password, rememberMe} = this.form.value;
-        console.log(email, password, rememberMe);
-        this.authService.login(email, password, rememberMe)
-        .subscribe({
-            next: () => {
-                this.router.navigate(['/'])
+        const { email, password, rememberMe } = this.form.value;
+        this.authService.login(email, password, rememberMe).subscribe({
+            next: async () => {
+                if (!!this.activatedRoute)
+                await this.router.navigate(['/']);
+                else await this.router.navigate([this.redirectTo!]);
             },
             error: (err) => {
                 console.error(err);
