@@ -1,0 +1,77 @@
+import { LoginResponse } from '@/app/core/models/login-response.model';
+import { environment } from '@/environments/environment';
+import { HttpClient } from '@angular/common/http';
+import { computed, effect, inject, Injectable, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, map, Observable, tap } from 'rxjs';
+import { CreateApplicant } from '@/app/models/applicant.model';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService implements OnInit {
+    private token = signal(localStorage.getItem('token'));
+    public fullName = signal('');
+    public email = signal('');
+    private currentRoles = signal<string[]>([]);
+
+    isAuthenticated = computed(() => !!this.token());
+
+    private router = inject(Router);
+    private http = inject(HttpClient);
+
+    ngOnInit(): void {
+
+    }
+    public init() {
+        this.http
+            .get<LoginResponse>(`${environment.apiUrl}/auth/me`)
+            .pipe(
+                tap((res) => {
+                    console.log(res);
+                    if (!!res) {
+                        this.fullName.set(res.fullName);
+                        this.currentRoles.set(res.roles);
+                        this.email.set(res.email);
+                    }
+                })
+            )
+            .subscribe();
+    }
+    login(email: string, password: string, rememberMe: boolean) {
+        return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, password }).pipe(
+            tap((response) => {
+                rememberMe && localStorage.setItem('token', response.accessToken);
+
+                this.token.set(response.accessToken);
+                this.fullName.set(response.fullName);
+                this.currentRoles.set(response.roles);
+            }),
+            catchError((error: any) => {
+                this.token.set(null);
+                localStorage.clear();
+                console.error('Login failed:', error);
+                return this.router.navigate(['/auth/login']);
+            })
+        );
+    }
+
+    async logout() {
+        localStorage.removeItem('token');
+        this.token.set(null);
+        await this.router.navigate(['/auth/login']);
+    }
+
+    getToken(): string | null {
+        return this.token();
+    }
+
+    hasRoles(roles: string[]): boolean {
+        const rs = this.currentRoles();
+        console.log(this.currentRoles(), roles)
+        const found = roles.some((role) => rs.includes(role));
+        return found!;
+    }
+
+    register(applicant: CreateApplicant) {
+        return this.http.post(`${environment.apiUrl}/auth/register`, applicant);
+    }
+}

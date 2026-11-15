@@ -5,11 +5,13 @@ import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { AppConfigurator } from './app.configurator';
 import { LayoutService } from '@/app/layout/service/layout.service';
+import { MenuModule } from 'primeng/menu';
+import { AuthService } from '@/app/core/services/auth.service';
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator],
+    imports: [RouterModule, MenuModule, CommonModule, StyleClassModule, AppConfigurator],
     template: ` <div class="layout-topbar">
         <div class="layout-topbar-logo-container">
             <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
@@ -72,9 +74,10 @@ import { LayoutService } from '@/app/layout/service/layout.service';
                         <i class="pi pi-inbox"></i>
                         <span>Messages</span>
                     </button>
-                    <button type="button" class="layout-topbar-action">
+                    <p-menu #menu [model]="items" [popup]="true" styleClass="w-40" />
+                    <button type="button" class="layout-topbar-action" (click)="menu.toggle($event)">
                         <i class="pi pi-user"></i>
-                        <span>Profile</span>
+                        <span>{{ authSErvice.fullName() }}</span>
                     </button>
                 </div>
             </div>
@@ -82,7 +85,16 @@ import { LayoutService } from '@/app/layout/service/layout.service';
     </div>`
 })
 export class AppTopbar {
-    items!: MenuItem[];
+    items: MenuItem[] = [
+        {
+            label: 'My Account',
+            items: [{ label: 'Profile', icon: 'pi pi-user', routerLink: 'profile' },
+                { label: 'Log out', command: () => this.logout()}
+            ]
+        }
+    ];
+
+    authSErvice = inject(AuthService);
 
     layoutService = inject(LayoutService);
 
@@ -91,5 +103,9 @@ export class AppTopbar {
             ...state,
             darkTheme: !state.darkTheme
         }));
+    }
+
+    logout() {
+        this.authSErvice.logout();
     }
 }

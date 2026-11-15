@@ -1,8 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
+import { RequiresPermission, Roles } from '@/app/core/directives/requires-permission';
+import { AuthService } from '@/app/core/services/auth.service';
+
+type MenuItemWithRoles = MenuItem & { roles?: Roles[] };
 
 @Component({
     selector: 'app-menu',
@@ -19,7 +23,7 @@ import { AppMenuitem } from './app.menuitem';
     </ul> `
 })
 export class AppMenu {
-    model: MenuItem[] = [];
+    model: MenuItemWithRoles[] = [];
 
     ngOnInit() {
         this.model = [
@@ -33,27 +37,35 @@ export class AppMenu {
                 path: '/pages',
                 items: [
                     {
-                        label: "HR",
+                        label: 'HR',
                         icon: 'pi pi-fw pi-users',
-                        routerLink: ['/pages/hr']
+                        routerLink: ['/dashboard/hr'],
+                        visible: this.hasRoles(['Admin', 'HR'])
                     },
-                     {
-                        label: "Applicants",
+                    {
+                        label: 'Applicants',
                         icon: 'pi pi-fw pi-users',
-                        routerLink: ['/pages/applicants']
+                        routerLink: ['/dashboard/applicants'],
+                        visible: this.hasRoles(['Admin', 'HR'])
                     },
-                     {
-                        label: "Applications",
+                    {
+                        label: 'Applications',
                         icon: 'pi pi-fw pi-briefcase',
-                        routerLink: ['/pages/applications']
+                        routerLink: ['/dashboard/applications'],
+                        visible: this.hasRoles(['Applicant'])
                     },
-                     {
-                        label: "Job Postings",
+                    {
+                        label: 'Job Postings',
                         icon: 'pi pi-fw pi-calendar',
-                        routerLink: ['/pages/job-postings']
-                    },
+                        routerLink: ['/dashboard/job-postings']
+                    }
                 ]
             }
         ];
+    }
+    private authService = inject(AuthService);
+
+    private hasRoles(roles: Roles[]) {
+        return this.authService.hasRoles(roles);
     }
 }
