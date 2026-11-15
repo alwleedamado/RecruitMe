@@ -6,7 +6,7 @@ export interface HrModel {
     id: number;
     fullName: string;
     email: string;
-    hireDate: Date;
+    hiredDate: Date;
     salary: number;
 }
 
@@ -14,4 +14,5 @@ export interface UpdateHr {
     id: number;
     fullName: string;
     email: string;
+    hiredDate: Date;
 }

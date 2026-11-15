@@ -1,8 +1,8 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table, TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
@@ -18,26 +18,14 @@ import { TagModule } from 'primeng/tag';
 import { InputIconModule } from 'primeng/inputicon';
 import { IconFieldModule } from 'primeng/iconfield';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { HrService } from '../service/hr.service';
 import { filter, from, map } from 'rxjs';
 import { concatMap, toArray } from 'rxjs/operators';
 import { DatePickerModule } from 'primeng/datepicker';
-import { JobPostingDto, JobType } from '@/app/models/jobPosting.model';
+import { JobPostingDto } from '@/app/models/jobPosting.model';
 import { JobPostingService } from '../service/jobPosting.service';
-
-interface Column {
-    field: string;
-    header: string;
-}
-
-interface FormData {
-    title: string;
-    description: string;
-    requriements: string;
-    jobType: string;
-    location?: string;
-    endOn: Date;
-}
+import { HrForm } from '@/app/pages/hr/hr-form';
+import { DialogService } from 'primeng/dynamicdialog';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-job-posting',
@@ -65,7 +53,7 @@ interface FormData {
         DatePickerModule
     ],
     template: `
-        <p-toolbar styleClass="mb-6">
+        <p-toolbar class="mb-6">
             <ng-template #start>
                 <p-button label="New" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="openNew()" />
                 <p-button severity="secondary" label="Delete" icon="pi pi-trash" outlined (onClick)="deleteSelected()" [disabled]="!selectedJobPostings || !selectedJobPostings.length" />
@@ -90,7 +78,7 @@ interface FormData {
                 <div class="flex items-center justify-between">
                     <h5 class="m-0">Manage Job Postings</h5>
                     <p-iconfield>
-                        <p-inputicon styleClass="pi pi-search" />
+                        <p-inputicon class="pi pi-search" />
                         <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
                     </p-iconfield>
                 </div>
@@ -132,87 +120,28 @@ interface FormData {
                     <td>{{ jobPosting.endOn }}</td>
 
                     <td>
-                        <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editJobPosting(jobPosting)" />
-                        <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteJobPosting(jobPosting)" />
+                        <p-button icon="pi pi-eye" class="mr-2" [rounded]="true" [outlined]="true" (click)="viewJobPosting(jobPosting)" />
                     </td>
                 </tr>
             </ng-template>
         </p-table>
 
-        <p-dialog [(visible)]="jobPostingsDialog" [style]="{ width: '450px' }" header="Hr Details" [modal]="true">
-            <ng-template #content>
-                <div class="flex flex-col gap-6" [formGroup]="jobPostingForm">
-                    <div>
-                        <label for="title" class="block font-bold mb-3">Title</label>
-                        <input type="text" pInputText id="title" formControlName="title" required autofocus fluid />
-                        @if (jobPostingForm.controls['title'].touched && jobPostingForm.controls['title'].hasError('required')) {
-                            <small class="text-red-500">Title is required.</small>
-                        }
-                    </div>
-
-                    <div>
-                        <label for="jobType" class="block font-bold mb-3">Job Type</label>
-                        <input type="text" pInputText id="jobType" formControlName="jobType" required autofocus fluid />
-                        @if (jobPostingForm.controls['jobType'].touched && jobPostingForm.controls['jobType'].hasError('required')) {
-                            <small class="text-red-500">Job type is required.</small>
-                        }
-                    </div>
-
-                    <div>
-                        <label for="location" class="block font-bold mb-3">Email</label>
-                        <input type="text" pInputText id="location" formControlName="location" required autofocus fluid />
-                        @if (jobPostingForm.controls['location'].touched && jobPostingForm.controls['location'].hasError('required')) {
-                            <small class="text-red-500">Location is required for on-site and hybird job types.</small>
-                        }
-                    </div>
-
-                    <div>
-                        <label for="endOn" class="block font-bold mb-3">Hire Date</label>
-                        <p-datePicker pInputText id="endOn" formControlName="endOn" required autofocus fluid />
-                        @if (jobPostingForm.controls['endOn'].touched && jobPostingForm.controls['endOn'].hasError('required')) {
-                            <small class="text-red-500">job posting end date is required.</small>
-                        }
-                    </div>
-                </div>
-            </ng-template>
-
-            <ng-template #footer>
-                <p-button label="Cancel" icon="pi pi-times" text (click)="hideDialog()" />
-                <p-button label="Save" icon="pi pi-check" (click)="save()" />
-            </ng-template>
-        </p-dialog>
-
-        <p-confirmdialog [style]="{ width: '450px' }" />
+        <p-confirm-dialog [style]="{ width: '450px' }" />
     `,
-    providers: [MessageService, JobPostingService, ConfirmationService]
+    providers: [MessageService, JobPostingService, ConfirmationService, DialogService]
 })
-export class JobPostings implements OnInit {
-    jobPostingsDialog: boolean = false;
-
+export class JobPostingsList implements OnInit {
     jobPostings = signal<JobPostingDto[]>([]);
-
-    jobPostingForm: FormGroup;
 
     selectedJobPostings!: JobPostingDto[] | null;
 
-    currentPosting = signal<JobPostingDto>({} as JobPostingDto);
-
     @ViewChild('dt') dt!: Table;
 
-    constructor(
-        private jobPostingService: JobPostingService,
-        private messageService: MessageService,
-        private confirmationService: ConfirmationService,
-        private fb: FormBuilder
-    ) {
-        this.jobPostingForm = this.fb.group({
-            title: ['', [Validators.required]],
-            jobType: ['', [Validators.required]],
-            location: ['', [Validators.required]],
-            requirements: ['', [Validators.required]],
-            endOn: [new Date(), [Validators.required]]
-        });
-    }
+    private jobPostingService = inject(JobPostingService);
+    private messageService = inject(MessageService);
+    private confirmationService = inject(ConfirmationService);
+    private router = inject(Router);
+    private dialog = inject(DialogService);
 
     ngOnInit() {
         this.jobPostings = this.jobPostingService.list;
@@ -228,14 +157,14 @@ export class JobPostings implements OnInit {
     }
 
     openNew() {
-        this.jobPostingForm.reset();
-        this.jobPostingsDialog = true;
-    }
-
-    editJobPosting(jobPosting: JobPostingDto) {
-        this.jobPostingForm.reset();
-        this.jobPostingForm.patchValue(jobPosting);
-        this.jobPostingsDialog = true;
+        this.dialog.open(HrForm, {
+            header: 'Create Employee',
+            data: undefined,
+            width: '640px',
+            closable: true,
+            dismissableMask: false,
+            modal: true
+        });
     }
 
     deleteSelected() {
@@ -251,7 +180,7 @@ export class JobPostings implements OnInit {
                         concatMap((id) => this.jobPostingService.delete(id)),
                         toArray()
                     )
-                    .subscribe((employee) => {
+                    .subscribe(() => {
                         this.messageService.add({
                             severity: 'success',
                             summary: 'Successful',
@@ -263,43 +192,7 @@ export class JobPostings implements OnInit {
         });
     }
 
-    hideDialog() {
-        this.jobPostingsDialog = false;
+   async viewJobPosting(job: JobPostingDto) {
+        await this.router.navigate([ 'dashboard', 'job-postings-details', job.id]);
     }
-
-    deleteJobPosting(jobPosting: JobPostingDto) {
-        this.confirmationService.confirm({
-            message: 'Are you sure you want to delete ' + jobPosting.title + '?',
-            header: 'Confirm',
-            icon: 'pi pi-exclamation-triangle',
-            accept: () => {
-                this.jobPostingService.delete(jobPosting.id);
-                this.messageService.add({
-                    severity: 'success',
-                    summary: 'Successful',
-                    detail: 'Hr Deleted',
-                    life: 3000
-                });
-            }
-        });
-    }
-
-    save() {
-        if (!this.jobPostingForm.invalid) {
-            this.jobPostingService.create(this.jobPostingForm.value).subscribe(() => {
-                this.hideDialog();
-            });
-        }
-    }
-}
-
-function validJobLocation(jobTpeCnt: AbstractControl): ValidatorFn {
-    return (cnt: AbstractControl): ValidationErrors | null => {
-        const jobType = jobTpeCnt.value;
-        const value = cnt.value as string;
-        if (jobType == JobType.OnSite || JobType.Hybird) {
-            return value.trim().length == 0 ? { required: true } : null;
-        }
-        return null;
-    };
 }
