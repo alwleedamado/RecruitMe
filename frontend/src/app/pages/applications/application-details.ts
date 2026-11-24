@@ -10,40 +10,43 @@ import { EntityField } from '@/app/core/components/entity-field';
 import { HrForm } from '@/app/pages/hr/hr-form';
 import { DialogService } from 'primeng/dynamicdialog';
 import { DialogModule } from 'primeng/dialog';
+import { ApplicationsService } from '../service/applications.service';
+import { ApplicationDto, ApplicationStatus } from '@/app/models/application.model';
 
 @Component({
-    selector: 'app-hr-details',
+    selector: 'app-application-details',
     standalone: true,
     imports: [CommonModule, ButtonModule, DialogModule, EntityCard, EntityField],
-    providers: [ConfirmationService, MessageService, DialogService, HrService],
+    providers: [ConfirmationService, MessageService, DialogService, ApplicationsService],
     template: `
         <app-entity-card>
-            @if (employee()) {
+            @if (application()) {
                 <div class="flex flex-col gap-6">
                     <div class="flex justify-between">
                         <div>
                             <p-button icon="pi pi-arrow-left" class="mr-2" [rounded]="true" [outlined]="true"
                                       (click)="goBack()" />
 
-                            <span>Employees</span>
+                            <span>Application #{{application()?.id}}</span>
                         </div>
                         <div>
                             <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true"
                                       (click)="editApplication()" />
                             <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true"
-                                      (click)="deleteEmployee()" />
+                                      (click)="deleteApplication()" />
                         </div>
                     </div>
 
                     <div class="grid grid-cols-12 gap-6">
-                        <app-entity-field class="col-span-6" name="Full Name"
-                                          [value]="employee()?.fullName"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Email"
-                                          [value]="employee()?.email"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Salary"
-                                          [value]="employee()?.salary"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Hire Date"
-                                          [value]="formatDate(employee()?.hiredDate!)"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Titile"
+                                          [value]="application()?.jobPosting?.title"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Job Type"
+                                          [value]="application()?.jobPosting?.jobType"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Applicant Name"
+                                          [value]="application()?.applicantName"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Applicant Email"
+                                          [value]="application()?.applicantEmail"></app-entity-field>
+
                     </div>
                 </div>
             } @else {
@@ -52,53 +55,63 @@ import { DialogModule } from 'primeng/dialog';
         </app-entity-card> `
 })
 export class ApplicationDetails implements OnInit {
-    private applicantService = inject(HrService);
+    private applicationService = inject(ApplicationsService);
     private confirmationService = inject(ConfirmationService);
     private messageService = inject(MessageService);
     private activatedRoute = inject(ActivatedRoute);
     private dialog = inject(DialogService);
     private router = inject(Router);
 
-    employee = signal<HrModel | null>(null);
+    application = signal<ApplicationDto | null>(null);
 
     ngOnInit() {
         const id = Number.parseInt(this.activatedRoute.snapshot.paramMap.get('id')!, 10);
-        this.applicantService.getById(id).subscribe((value) => {
-            this.employee.set(value);
+        this.applicationService.getById(id).subscribe((value) => {
+            this.application.set(value);
+            console.log("applicaiton", value)
         });
     }
 
-    deleteEmployee() {
-        this.confirmationService.confirm({
-            message: 'Are you sure you want to delete ' + this.employee()?.fullName + '?',
-            header: 'Confirm',
-            icon: 'pi pi-exclamation-triangle',
-            accept: () => {
-                this.applicantService.delete(this.employee()?.id!);
-                this.messageService.add({
-                    severity: 'success',
-                    summary: 'Successful',
-                    detail: 'HrList Deleted',
-                    life: 3000
-                });
-            }
-        });
+    deleteApplication() {
+        if (this.application()?.status !== ApplicationStatus.Draft){
+            this.messageService.add({
+                text: "Cannot delete application after submission",
+                severity: "error"
+            });
+        } else {
+            this.confirmationService.confirm({
+                message: 'Are you sure you want to delete ' + this.application()?.jobPosting.title + '?',
+                header: 'Confirm',
+                icon: 'pi pi-exclamation-triangle',
+                accept: () => {
+                    this.applicationService.delete(this.application()?.id!);
+                    this.messageService.add({
+                        severity: 'success',
+                        summary: 'Successful',
+                        detail: 'HrList Deleted',
+                        life: 3000
+                    });
+                }
+            });
+        }
     }
 
     protected editApplication() {
-        const ref = this.dialog.open(HrForm, {
-            header: 'Edit Employee',
-            data: this.employee(),
-            closable: true,
-            dismissableMask: false,
-            modal: true
-        });
-        ref?.onClose.subscribe((value: HrModel) => {
-            if (value) {
-                this.applicantService.update(this.employee()?.id!, value);
-                this.employee.set(value);
-            }
-        });
+        if (this.application()?.status == ApplicationStatus.Draft) {
+            const ref = this.dialog.open(HrForm, {
+                header: 'Edit Application',
+                data: this.application(),
+                closable: true,
+                dismissableMask: false,
+                modal: true
+            });
+            ref?.onClose.subscribe((value: ApplicationDto) => {
+                if (value) {
+                    this.applicationService.update(this.application()?.id!, value);
+                    this.application.set(value);
+                }
+            });
+        }
     }
 
     protected formatDate(dd: Date) {

@@ -180,6 +180,6 @@ export class HrList implements OnInit {
     }
 
     async viewEmployee(hrEmployee: HrModel) {
-        await this.router.navigate([ 'hr-details', hrEmployee.id]);
+        await this.router.navigate([ 'dashboard', 'hr-details', hrEmployee.id]);
     }
 }

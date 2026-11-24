@@ -52,7 +52,6 @@ export class AppMenu {
                         label: 'Applications',
                         icon: 'pi pi-fw pi-briefcase',
                         routerLink: ['/dashboard/applications'],
-                        visible: this.hasRoles(['Applicant'])
                     },
                     {
                         label: 'Job Postings',

@@ -17,7 +17,7 @@ namespace RecruitMe.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -215,6 +215,10 @@ namespace RecruitMe.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CvUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
@@ -225,9 +229,6 @@ namespace RecruitMe.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int>("JobId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("JobPostingId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -241,9 +242,13 @@ namespace RecruitMe.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("JobPostingId");
+                    b.HasIndex("ApplicantId");
 
-                    b.HasIndex("ApplicantId", "JobId")
+                    b.HasIndex("CvUrl");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("Id", "JobId")
                         .IsUnique();
 
                     b.ToTable("Applications");
@@ -482,7 +487,7 @@ namespace RecruitMe.Infrastructure.Migrations
                     b.HasIndex("Id", "ApplicaId")
                         .IsUnique();
 
-                    b.ToTable("WorkExperience");
+                    b.ToTable("WorkExperiences");
                 });
 
             modelBuilder.Entity("RecruitMe.Infrastructure.Identity.ApplicationUser", b =>
@@ -607,9 +612,17 @@ namespace RecruitMe.Infrastructure.Migrations
 
             modelBuilder.Entity("RecruitMe.Domain.Entities.ApplicationEntity", b =>
                 {
+                    b.HasOne("RecruitMe.Domain.Entities.Applicant", null)
+                        .WithMany("Applications")
+                        .HasForeignKey("ApplicantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("RecruitMe.Domain.Entities.JobPosting", "JobPosting")
                         .WithMany()
-                        .HasForeignKey("JobPostingId");
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("JobPosting");
                 });
@@ -634,6 +647,8 @@ namespace RecruitMe.Infrastructure.Migrations
 
             modelBuilder.Entity("RecruitMe.Domain.Entities.Applicant", b =>
                 {
+                    b.Navigation("Applications");
+
                     b.Navigation("Skills");
 
                     b.Navigation("WorkExperiences");

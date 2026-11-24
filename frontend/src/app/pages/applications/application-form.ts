@@ -1,106 +1,96 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { HrService } from '@/app/pages/service/hr.service';
+import { SelectModule } from 'primeng/select';
+import { ApplicationsService } from '@/app/pages/service/applications.service';
+import { JobPostingService } from '@/app/pages/service/jobPosting.service';
+import { JobPostingDto } from '@/app/models/jobPosting.model';
+import { CvUploadResponse } from '@/app/core/models/cv-upload.model';
+import { HttpEvent, HttpEventType } from '@angular/common/http';
 
 @Component({
     selector: 'app-hr-form',
-    imports: [CommonModule, DialogModule, ButtonModule, InputTextModule, ReactiveFormsModule],
+    imports: [CommonModule, DialogModule, ButtonModule, InputTextModule, ReactiveFormsModule, SelectModule],
+    providers: [ApplicationsService, JobPostingService],
     template: `
         <div class="flex flex-col gap-6">
-            <div class="grid grid-cols-6 gap-6" [formGroup]="employeeForm">
-                <div class="col-span-3 sm:col">
-                    <label for="name" class="block font-bold mb-3">Name</label>
-                    <input type="text" pInputText id="name" formControlName="fullName" required autofocus fluid />
-                    @if (employeeForm.controls['fullName'].touched && employeeForm.controls['fullName'].hasError('required')) {
-                        <small class="text-red-500">Full name is required.</small>
+            <div class="grid grid-cols-6 gap-6" [formGroup]="form">
+                <div class="col-span-12">
+                    <label for="name" class="block font-bold mb-3">Job Posting</label>
+                    <p-select [options]="jobs()" optionLabel="title" formControlName="jobId" fluid></p-select>
+                    @if (form.controls['jobId'].touched && form.controls['jobId'].hasError('required')) {
+                        <small class="text-red-500">Job is required.</small>
                     }
                 </div>
 
-                <div class="col-span-3 sm:col">
-                    <label for="email" class="block font-bold mb-3">Email</label>
-                    <input type="text" autocomplete="false" pInputText id="email" formControlName="email" required autofocus fluid />
-                    @if (employeeForm.controls['email'].touched && employeeForm.controls['email'].hasError('required')) {
-                        <small class="text-red-500">Email is required.</small>
-                    }
-                    @if (employeeForm.controls['email'].touched && employeeForm.controls['email'].hasError('email')) {
-                        <small class="text-red-500">Please enter a valid email.</small>
-                    }
-                </div>
-
-
-                <div class="col-span-3">
-                    <label for="name" class="block font-bold mb-3">Hire Date</label>
-                    <input type="date" pInputText id="name" formControlName="hiredDate" required autofocus fluid />
-                    @if (employeeForm.controls['hiredDate'].touched && employeeForm.controls['hiredDate'].hasError('required')) {
-                        <small class="text-red-500">hireDate is required.</small>
-                    }
-                </div>
-
-                <div class="col-span-3">
-                    <label for="salary" class="block font-bold mb-3">Salary</label>
-                    <input type="text" pInputText id="salary" formControlName="salary" required autofocus fluid />
-                    @if (employeeForm.controls['salary'].touched && employeeForm.controls['salary'].hasError('required')) {
-                        <small class="text-red-500">Salary is required.</small>
-                    }
-                    @if (employeeForm.controls['salary'].touched && employeeForm.controls['salary'].hasError('min')) {
-                        <small class="text-red-500">Salary must be a positive value.</small>
-                    }
+                <div class="col-span-12">
+                    <input type="file" #fileInput (change)="onFileChange($event)" hidden />
+                    <p-button severity="secondary" (click)="fileInput.click()" label="Uplad CV" />
                 </div>
             </div>
 
             <div class="flex flex-row-reverse">
                 <p-button label="Cancel" icon="pi pi-times" text (click)="cancel()" />
                 <p-button label="Save" icon="pi pi-check" (click)="save()" />
+                @if (fileName()) {
+                    <span>{{ fileName() }}</span>
+                }
+                @if (progress()) {
+                    <span>{{ progress() }}%</span>
+                }
             </div>
         </div>
     `
 })
-export class ApplicationForm {
-    employeeForm: FormGroup;
+export class ApplicationForm implements OnInit {
+    form: FormGroup;
     private ref = inject(DynamicDialogRef);
     private config = inject(DynamicDialogConfig);
     private readonly isEditing: boolean = false;
+    private fb = inject(FormBuilder);
+    private applicationService = inject(ApplicationsService);
+    private jobPostingService = inject(JobPostingService);
 
-    constructor(
-        private fb: FormBuilder,
-        private hrService: HrService
-    ) {
+    protected jobs = signal<JobPostingDto[]>([]);
+    protected progress = signal<number | null>(null);
+    protected fileName = signal<string | null>(null);
+
+    constructor() {
         const data = this.config.data;
         if (data) {
             this.isEditing = true;
         }
-        this.employeeForm = this.fb.group({
-            id: [''],
-            fullName: ['', [Validators.required]],
-            email: ['', [Validators.required, Validators.email]],
-            hiredDate: [new Date(), [Validators.required]],
-            salary: [0, [Validators.required, Validators.min(0)]]
+        this.form = this.fb.group({
+            id: '',
+            jobId: ['', Validators.required],
+            cvUrl: ['', Validators.required]
         });
         if (data) {
-            this.employeeForm.patchValue({ ...data });
-        } else {
-            this.employeeForm.addControl("password", fb.control('', [Validators.required]));
-            this.employeeForm.addControl('confirmPassword', fb.control('', [Validators.required]));
-            this.employeeForm.controls['confirmPassword'].addValidators(passwordValidator(this.employeeForm.controls['password']));
+            this.form.patchValue({ ...data });
         }
     }
 
+    ngOnInit() {
+        this.jobs = this.jobPostingService.list;
+        this.jobPostingService.loadList();
+    }
+
     save() {
-        if (!this.employeeForm.invalid) {
+        if (!this.form.invalid) {
+            let value = this.form.value;
+            value = { ...value, jobId: value.jobId.id };
             if (!this.isEditing)
-            this.hrService.create(this.employeeForm.value).subscribe(() => {
-                this.ref.close(this.employeeForm.value);
-            });
+                this.applicationService.create(value).subscribe(() => {
+                    this.ref.close(value);
+                });
             else {
-                const value = this.employeeForm.value;
-                this.hrService.update(value.id, value).subscribe(() => {
-                    this.ref.close(this.employeeForm.value);
-                })
+                this.applicationService.update(value.id, value).subscribe(() => {
+                    this.ref.close(value);
+                });
             }
         }
     }
@@ -108,12 +98,34 @@ export class ApplicationForm {
     cancel() {
         this.ref.close();
     }
-}
 
-function passwordValidator(passwordCtl: AbstractControl): ValidatorFn {
-    return (confirmPasswordCtl: AbstractControl): ValidationErrors | null => {
-        const password = passwordCtl.value;
-        const confirmPassword = confirmPasswordCtl.value;
-        return password === confirmPassword ? null : { mismatch: true };
-    };
+    protected onFileChange($event: Event) {
+        const input = $event?.target as HTMLInputElement;
+        const file = input.files?.[0];
+
+        if (!file) return;
+        this.fileName.set(file.name);
+        let formData = new FormData();
+        formData.append('cv', file, file.name);
+        this.applicationService.uploadCv(formData).subscribe({
+            next: (res: HttpEvent<CvUploadResponse>) => {
+                switch (res.type) {
+                    case HttpEventType.UploadProgress:
+                        if (res.total) {
+                            const percentage = (100 * res.loaded) / res.total;
+                            this.progress.set(percentage);
+                        } break;
+                    case HttpEventType.Response:
+                        const value = res.body;
+                        if (value) {
+                            this.form.controls['cvUrl'].setValue(value.url);
+                        }
+                }
+            },
+            error: (err) => {
+                this.form.controls['cvUrl'].setValue(null);
+                console.error(err);
+            }
+        });
+    }
 }

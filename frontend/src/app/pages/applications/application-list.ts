@@ -21,11 +21,13 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Router } from '@angular/router';
 import { ApplicationDto } from '@/app/models/application.model';
 import { ApplicationsService } from '@/app/pages/service/applications.service';
+import { ApplicationForm } from '@/app/pages/applications/application-form';
+import { DialogService } from 'primeng/dynamicdialog';
 
 @Component({
     selector: 'app-applications',
     standalone: true,
-    providers: [MessageService, ApplicationsService, ConfirmationService],
+    providers: [MessageService, DialogService, ApplicationsService, ConfirmationService],
     imports: [
         CommonModule,
         TableModule,
@@ -47,6 +49,12 @@ import { ApplicationsService } from '@/app/pages/service/applications.service';
         ConfirmDialogModule
     ],
     template: `
+        <p-toolbar class="mb-6">
+            <ng-template #start>
+                <p-button label="New" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="apply()" />
+            </ng-template>
+        </p-toolbar>
+
         <p-table
             #dt
             [value]="applications()"
@@ -63,7 +71,7 @@ import { ApplicationsService } from '@/app/pages/service/applications.service';
         >
             <ng-template #caption>
                 <div class="flex items-center justify-between">
-                    <h5 class="m-0">Manage Products</h5>
+                    <h5 class="m-0">Manage Applications</h5>
                     <p-iconfield>
                         <p-inputicon class="pi pi-search" />
                         <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
@@ -93,8 +101,8 @@ import { ApplicationsService } from '@/app/pages/service/applications.service';
                         <p-tableCheckbox [value]="application" />
                     </td>
                     <td style="min-width: 16rem">{{ application.id }}</td>
-                    <td style="min-width: 16rem">{{ application.fullName }}</td>
-                    <td>{{ application.email }}</td>
+                    <td style="min-width: 16rem">{{ application.jobPosting.title }}</td>
+                    <td>{{ application.applicantName }}</td>
                     <td>
                         <p-button icon="pi pi-eye" class="mr-2" [rounded]="true" [outlined]="true" (click)="viewApplication(application.id)" />
                     </td>
@@ -113,9 +121,11 @@ export class ApplicationList implements OnInit {
 
     private applicationService = inject(ApplicationsService);
     private router = inject(Router);
+    private dialog = inject(DialogService);
 
     ngOnInit() {
         this.applications = this.applicationService.list;
+        this.applicationService.loadList();
     }
 
     onGlobalFilter(table: Table, event: Event) {
@@ -123,6 +133,16 @@ export class ApplicationList implements OnInit {
     }
 
     protected async viewApplication(id: number) {
-        await this.router.navigate([ 'application-details', id]);
+        await this.router.navigate(['dashboard', 'application-details', id]);
+    }
+
+    protected apply(): void {
+        const ref = this.dialog.open(ApplicationForm, {
+            header: 'Submit Application',
+            closable: true,
+            dismissableMask: false,
+            modal: true
+        });
+        ref?.onClose.subscribe(_ => this.ngOnInit())
     }
 }

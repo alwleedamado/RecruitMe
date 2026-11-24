@@ -8,11 +8,12 @@ import { JobType } from '@/app/models/jobPosting.model';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { DialogModule } from 'primeng/dialog';
+import { Select } from 'primeng/select';
 
 @Component({
     selector: 'app-joposting-form',
     standalone: true,
-    imports: [CommonModule, DialogModule, ButtonModule, InputTextModule, DatePickerModule, ReactiveFormsModule],
+    imports: [CommonModule, DialogModule,DatePickerModule, ButtonModule, InputTextModule, DatePickerModule, ReactiveFormsModule, Select],
     providers: [JobPostingService],
     template: `
         <div class="flex flex-col gap-6 w-full">
@@ -27,7 +28,7 @@ import { DialogModule } from 'primeng/dialog';
 
                 <div class="col-span-3">
                     <label for="jobType" class="block font-bold mb-3">Job Type</label>
-                    <input type="text" pInputText id="jobType" formControlName="jobType" required fluid />
+                    <p-select id="jobType" [options]="jobTypes" formControlName="jobType" required fluid />
                     @if (jobPostingForm.controls['jobType'].touched && jobPostingForm.controls['jobType'].hasError('required')) {
                         <small class="text-red-500">Job type is required.</small>
                     }
@@ -43,9 +44,24 @@ import { DialogModule } from 'primeng/dialog';
 
                 <div class="col-span-3">
                     <label for="endOn" class="block font-bold mb-3">Hire Date</label>
-                    <input type="date" pInputText id="endOn" formControlName="endsOn" required fluid />
+                    <p-datePicker formControlName="endsOn" datatype="string" inputId="endsOn" appendTo="body"
+                                  [showIcon]="true" [fluid]="true"></p-datePicker>
                     @if (jobPostingForm.controls['endsOn'].touched && jobPostingForm.controls['endsOn'].hasError('required')) {
                         <small class="text-red-500">job posting end date is required.</small>
+                    }
+                </div>
+                <div class="col-span-6">
+                    <label for="description" class="block font-bold mb-3">Description</label>
+                    <textarea pInputText id="description" formControlName="description" required fluid></textarea>
+                    @if (jobPostingForm.controls['description'].touched && jobPostingForm.controls['description'].hasError('required')) {
+                        <small class="text-red-500">Description is required.</small>
+                    }
+                </div>
+                <div class="col-span-6">
+                    <label for="requirements" class="block font-bold mb-3">Requirements</label>
+                    <textarea pInputText id="requirements" formControlName="requirements" required fluid></textarea>
+                    @if (jobPostingForm.controls['requirements'].touched && jobPostingForm.controls['requirements'].hasError('required')) {
+                        <small class="text-red-500">Requirements is required.</small>
                     }
                 </div>
             </div>
@@ -63,6 +79,7 @@ export class JobPostingFrom {
     private ref = inject(DynamicDialogRef);
     private config = inject(DynamicDialogConfig);
     private readonly isEditing: boolean = false;
+    protected jobTypes = ['OnSite', 'Hybrid', 'Remote'];
 
     constructor(fb: FormBuilder) {
         if (this.config.data) {
@@ -73,11 +90,13 @@ export class JobPostingFrom {
             title: ['', [Validators.required]],
             jobType: ['', [Validators.required]],
             location: ['', [Validators.required]],
+            description: ['', [Validators.required]],
             requirements: ['', [Validators.required]],
-            endsOn: [new Date(), [Validators.required]]
+            endsOn: ['', [Validators.required]]
         });
         this.jobPostingForm.controls['location'].addValidators([validJobLocation(this.jobPostingForm.controls['jobType'])]);
-        if (this.isEditing) this.jobPostingForm.patchValue(this.config.data);
+        console.log(this.config.data);
+        if (this.isEditing) this.jobPostingForm.setValue(this.config.data);
     }
 
     save() {
@@ -90,7 +109,7 @@ export class JobPostingFrom {
                 let value = this.jobPostingForm.value;
                 this.jobPostingService.update(value.id, this.jobPostingForm.value).subscribe(() => {
                     this.ref.close(this.jobPostingForm.value);
-                })
+                });
             }
         }
     }
@@ -104,7 +123,7 @@ function validJobLocation(jobTpeCnt: AbstractControl): ValidatorFn {
     return (cnt: AbstractControl): ValidationErrors | null => {
         const jobType = jobTpeCnt.value;
         const value = cnt.value as string;
-        if (jobType == JobType.OnSite || JobType.Hybird) {
+        if (jobType == JobType.OnSite || JobType.Hybrid) {
             return value.trim().length == 0 ? { required: true } : null;
         }
         return null;

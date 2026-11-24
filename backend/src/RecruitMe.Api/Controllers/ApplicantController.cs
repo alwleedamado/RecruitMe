@@ -28,7 +28,7 @@ public class ApplicantController(IApplicantService applicantService, IApplicatio
     }
 
     [HttpPost("experiences")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> AddWorkExperience([FromBody] WorkExperienceDto workExperienceDto, CancellationToken ct)
     {
         await applicantService.AddExperienceAsync(workExperienceDto, ct);
@@ -36,7 +36,7 @@ public class ApplicantController(IApplicantService applicantService, IApplicatio
     }
 
     [HttpPut("experiences/{id:int}")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> UpdateWorkExperience(int id, [FromBody] UpdateExperienceRequest workExperienceDto, CancellationToken ct)
     {
         if (id != workExperienceDto.Id)
@@ -46,44 +46,10 @@ public class ApplicantController(IApplicantService applicantService, IApplicatio
     }
 
     [HttpDelete("{id}/experiences")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> DeleteWorkExperience(int id, CancellationToken ct)
     {
         await applicantService.DeleteExperience(id, ct);
         return Ok();
-    }
-
-    [HttpGet("applications")]
-    [Authorize(Roles.Applicant)]
-    public async Task<IActionResult> GEtApplications(CancellationToken ct)
-    {
-        var applications = await applicationService.GetApplicationsAsync(ct);
-        return Ok(applications);
-    }
-
-    [HttpPost("applications")]
-    [Authorize(Roles.Applicant)]
-    public async Task<IActionResult> CreateApplication(CreateApplication request, CancellationToken ct)
-    {
-        var created = await applicationService.CreateApplicationAsync(request, ct);
-        return Ok(created);
-    }
-
-    [HttpPut("applications/{id:int}")]
-    [Authorize(Roles.Applicant)]
-    public async Task<IActionResult> UpdateApplications(int id, UpdateApplicationRequest request ,CancellationToken ct)
-    {
-        if (id != request.Id)
-            return BadRequest();
-        await applicationService.UpdateApplicationAsync(request, ct);
-        return NoContent();
-    }
-
-    [HttpDelete("applications/{id:int}")]
-    [Authorize(Roles.Applicant)]
-    public async Task<IActionResult> DeleteApplications(int id,CancellationToken ct)
-    {
-        await applicationService.DeleteApplicationAsync(id, ct);
-        return Ok();
-    }
+    }    
 }

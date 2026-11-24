@@ -23,9 +23,9 @@ import { concatMap, toArray } from 'rxjs/operators';
 import { DatePickerModule } from 'primeng/datepicker';
 import { JobPostingDto } from '@/app/models/jobPosting.model';
 import { JobPostingService } from '../service/jobPosting.service';
-import { HrForm } from '@/app/pages/hr/hr-form';
 import { DialogService } from 'primeng/dynamicdialog';
 import { Router } from '@angular/router';
+import { JobPostingFrom } from '@/app/pages/jobpostings/job-postings-form';
 
 @Component({
     selector: 'app-job-posting',
@@ -157,9 +157,8 @@ export class JobPostingsList implements OnInit {
     }
 
     openNew() {
-        this.dialog.open(HrForm, {
-            header: 'Create Employee',
-            data: undefined,
+        this.dialog.open(JobPostingFrom, {
+            header: 'Create Job Posting',
             width: '640px',
             closable: true,
             dismissableMask: false,
@@ -176,7 +175,7 @@ export class JobPostingsList implements OnInit {
                 from(this.selectedJobPostings || [])
                     .pipe(
                         filter((x) => x !== null),
-                        map((employee) => employee!.id),
+                        map((jobPosting) => jobPosting!.id),
                         concatMap((id) => this.jobPostingService.delete(id)),
                         toArray()
                     )

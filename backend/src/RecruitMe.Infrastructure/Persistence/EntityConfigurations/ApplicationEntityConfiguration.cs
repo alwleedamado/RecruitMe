@@ -10,7 +10,13 @@ namespace RecruitMe.Infrastructure.Persistence.EntityConfigurations
     {
         public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<ApplicationEntity> builder)
         {
-            builder.HasIndex(a => new { a.ApplicantId, a.JobId }).IsUnique();
+            builder.HasIndex(a => new { a.Id, a.JobId }).IsUnique();
+            builder.HasIndex(x => x.CvUrl);
+            builder.HasOne(x => x.JobPosting)
+                .WithMany()
+                .HasForeignKey(x => x.JobId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

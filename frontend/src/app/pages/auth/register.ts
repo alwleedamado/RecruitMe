@@ -44,7 +44,7 @@ import { CreateApplicant } from '@/app/models/applicant.model';
 
                         <div>
                             <form [formGroup]="form">
-                                <label for="fullName" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
+                                <label for="fullName" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Full Name</label>
                                 <input pInputText formControlName="fullName" id="fullName" type="text" placeholder="Full name" class="w-full md:w-120 mb-8" />
 
                                 <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
@@ -56,7 +56,7 @@ import { CreateApplicant } from '@/app/models/applicant.model';
                                 <label for="confirmPassword" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Password</label>
                                 <p-password formControlName="confirmPassword" id="confirmPassword" placeholder="Confirm Password" [toggleMask]="true" class="mb-4" [fluid]="true" [feedback]="false"></p-password>
 
-                                <p-button (click)="register()" label="Sign In" class="w-full" type="submit"></p-button>
+                                <p-button (click)="register()" label="Register" class="w-full" type="submit"></p-button>
                             </form>
                         </div>
                     </div>

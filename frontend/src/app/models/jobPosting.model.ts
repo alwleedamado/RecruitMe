@@ -2,7 +2,7 @@ export interface JobPostingDto {
     id: number;
     title: string;
     description: string;
-    requriements: string;
+    requirements: string;
     jobType: string;
     location?: string;
     endsOn: Date;
@@ -11,7 +11,7 @@ export interface JobPostingDto {
 export interface CreateJobPosting {
     title: string;
     description: string;
-    requriements: string;
+    requirements: string;
     jobType: string;
     location?: string;
     endsOn: Date;
@@ -21,7 +21,7 @@ export interface UpdateJobPosting extends CreateJobPosting {
     id: string;
     title: string;
     description: string;
-    requriements: string;
+    requirements: string;
     jobType: string;
     location?: string;
     endsOn: Date;
@@ -29,6 +29,6 @@ export interface UpdateJobPosting extends CreateJobPosting {
 
 export enum JobType {
     OnSite,
-    Hybird,
-    Remote
+    Hybrid,
+    Remote,
 }

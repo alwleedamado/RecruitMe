@@ -16,6 +16,7 @@ public class ApplicantDto
     public int Id { get; set; }
     public required string FullName { get; set; }
     public required string Email { get; set; }
+    public List<ApplicationDto> Applications { get; set; } = [];
     public List<WorkExperienceDto> WorkExperiences { get; set; } = [];
     public List<string> Skills { get; set; } = [];
 }

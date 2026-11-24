@@ -9,12 +9,20 @@ namespace RecruitMe.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/applications")]
-public class ApplicationController(IApplicationService applicationService) : ControllerBase
+public class ApplicationController(IApplicationService applicationService,
+    IWebHostEnvironment environment, ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken ct)
     {
-        var applications = await applicationService.GetApplicationsAsync(ct);
+        var applications = new List<ApplicationDto>();
+        if (currentUserService.IsInRole(Roles.Applicant))
+        {
+            applications = await applicationService.GetApplicationsForApplicaAsync(ct);
+        } else
+        {
+            applications = await applicationService.GetApplicationsAsync(ct);
+        }
         return Ok(applications);
     }
 
@@ -26,7 +34,7 @@ public class ApplicationController(IApplicationService applicationService) : Con
     }
 
     [HttpPost]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> CreateApplication(CreateApplication req, CancellationToken ct)
     {
         var application = await applicationService.CreateApplicationAsync(req, ct);
@@ -34,7 +42,7 @@ public class ApplicationController(IApplicationService applicationService) : Con
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> DeleteApplication(int id, CancellationToken ct)
     {
         await applicationService.DeleteApplicationAsync(id, ct);
@@ -42,7 +50,7 @@ public class ApplicationController(IApplicationService applicationService) : Con
     }
 
     [HttpPost("{id:int}/reject")]
-    [Authorize(Roles.HR)]
+    [Authorize(Roles = Roles.HR)]
     public async Task<IActionResult> RejectApplication(int id, CancellationToken ct)
     {
         await applicationService.RejectApplicationAsync(id, ct);
@@ -50,7 +58,7 @@ public class ApplicationController(IApplicationService applicationService) : Con
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> UpdateApplication(int id, [FromBody] UpdateApplicationRequest request, CancellationToken ct)
     {
         if (id != request.Id)
@@ -60,10 +68,32 @@ public class ApplicationController(IApplicationService applicationService) : Con
     }
 
     [HttpPost("{id:int}/submit")]
-    [Authorize(Roles.Applicant)]
+    [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> SubmitApplication(int id, CancellationToken ct)
     {
         await applicationService.SubmitApplicationAsync(id, ct);
         return NoContent();
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roles.Applicant)]
+    [RequestSizeLimit(52_428_800)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 52_428_800)]
+    public async Task<IActionResult> UploadCv(IFormFile file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+            return BadRequest("No file was uploaded");
+        var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant();
+        if (ext is null)
+            return BadRequest("Only pdfs are allowed");
+        var path = Path.Combine(environment.ContentRootPath, "cvs")!;
+        var fileId = Guid.NewGuid();
+        var newFilename = $"{fileId}{ext}";
+        var newFilePath = Path.Combine(path, newFilename);
+        await using var stream = new FileStream(newFilePath, FileMode.Create);
+        await file.CopyToAsync(stream, ct);
+        return Ok(new {
+            Url = $"cvs/{newFilename}"
+        });
     }
 }

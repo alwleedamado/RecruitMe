@@ -4,6 +4,7 @@ export interface ApplicationDto {
     id: number;
     applicantId: number;
     applicantName: string;
+    applicantEmail: string;
     jobId: number;
     jobPosting: JobPostingDto;
     status: ApplicationStatus;

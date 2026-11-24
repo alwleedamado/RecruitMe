@@ -9,6 +9,7 @@ import { JobPostingDetails } from '@/app/pages/jobpostings/job-postings-details'
 import { ApplicantDetails } from '@/app/pages/applicant/applicant-details';
 import { Dashboard } from '@/app/pages/dashboard/dashboard';
 import { AuthGuard } from '@/app/core/gaurds/authGuard';
+import { ApplicationDetails } from './applications/application-details';
 
 export default [
     { path: '', component: Dashboard },
@@ -17,7 +18,7 @@ export default [
     { path: 'applicants', component: Applicants },
     { path: 'applicant-details/:id', component: ApplicantDetails },
     { path: 'applications', component: ApplicationList },
-    { path: 'applications-details/:id', component: HrDetails },
+    { path: 'application-details/:id', component: ApplicationDetails },
     { path: 'job-postings', component: JobPostingsList },
     { path: 'job-postings-details/:id', component: JobPostingDetails },
     { path: 'empty', component: Empty },

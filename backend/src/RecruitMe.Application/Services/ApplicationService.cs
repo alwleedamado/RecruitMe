@@ -50,10 +50,8 @@ namespace RecruitMe.Application.Services
 
         public async Task<List<ApplicationDto>> GetApplicationsAsync(CancellationToken ct)
         {
-            var applicant = await GetApplicantAsync(ct);
-            var applicatinos = applicant.Applications;
-            var mapped = mapper.Map<List<ApplicationDto>>(applicant);
-            return mapped;
+            var applications = await _unitOfWork.ApplicationRepository.GetApplictionsAsync();
+            return mapper.Map<List<ApplicationDto>>(applications);
         }
 
         public async Task RejectApplicationAsync(int id, CancellationToken ct)
@@ -82,6 +80,13 @@ namespace RecruitMe.Application.Services
                 throw new InvalidOperationException("Application should be in the draft state to submited.");
             application.Status = ApplicationStatus.Submited;
             await _unitOfWork.SaveChangesAsync(ct);
+        }
+
+        public async Task<List<ApplicationDto>> GetApplicationsForApplicaAsync(CancellationToken ct)
+        {
+            var identityId = _currentUserService.UserId!;
+            var applications = await _unitOfWork.ApplicationRepository.GetApplicationsByIndentity(identityId);
+            return applications;
         }
     }
 }

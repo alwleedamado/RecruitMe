@@ -16,6 +16,9 @@ public class MappingProfile : Profile
 
         CreateMap<CreateJobPosting, JobPosting>();
         CreateMap<JobPosting, JobPostingDto>();
+
+        CreateMap<ApplicationEntity, ApplicationDto>();
         CreateMap<UpdateApplicationRequest, ApplicationEntity>();
+        CreateMap<CreateApplication, ApplicationEntity>();
     }
 }

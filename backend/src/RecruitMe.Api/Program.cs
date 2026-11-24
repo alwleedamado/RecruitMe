@@ -1,3 +1,7 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.FileProviders;
+using Newtonsoft.Json.Converters;
 using RecruitMe.Api.ExceptionHandlers;
 using RecruitMe.Application;
 using RecruitMe.Infrastructure;
@@ -19,7 +23,15 @@ builder.Host.UseSerilog();
 
 #region Services
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddNewtonsoftJson(options =>
+    {
+        options.SerializerSettings.Converters.Add(
+            new StringEnumConverter
+            {
+                AllowIntegerValues = true
+            }
+        );
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -67,6 +79,14 @@ app.UseCors("Angular");
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+var uploadPath = Path.Combine(app.Environment.ContentRootPath, "cvs");
+Directory.CreateDirectory(uploadPath);
+
+app.UseStaticFiles(new StaticFileOptions {
+    FileProvider = new PhysicalFileProvider(uploadPath),
+    RequestPath = "/api/cvs"
+});
 
 app.MapControllers();
 

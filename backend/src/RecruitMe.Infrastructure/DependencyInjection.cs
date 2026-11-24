@@ -22,9 +22,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            options.UseSqlServer(
-                configuration.GetConnectionString(
-                    "DefaultConnection"), op => op.EnableRetryOnFailure());
+            options.UseSqlServer(configuration
+            .GetConnectionString("DefaultConnection"), op => op.EnableRetryOnFailure());
         });
 
         services.AddIdentity<ApplicationUser, IdentityRole>(
@@ -39,47 +38,33 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
-        services.Configure<JwtSettings>(
-            configuration.GetSection(
-                JwtSettings.SectionName));
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
         var jwtSettings = configuration
             .GetSection(JwtSettings.SectionName)
-            .Get<JwtSettings>()
-            ?? throw new InvalidOperationException(
-                "JWT configuration is missing.");
+            .Get<JwtSettings>() ?? throw new InvalidOperationException("JWT configuration is missing.");
 
         services.AddAuthentication(
                 options =>
                 {
                     options.DefaultAuthenticateScheme =
                         JwtBearerDefaults.AuthenticationScheme;
-
                     options.DefaultChallengeScheme =
                         JwtBearerDefaults.AuthenticationScheme;
                 })
-            .AddJwtBearer(
-                options =>
+            .AddJwtBearer(options =>
                 {
-                    options.TokenValidationParameters =
-                        new TokenValidationParameters
-                        {
-                            ValidateIssuer = true,
-                            ValidateAudience = true,
-                            ValidateLifetime = true,
-                            ValidateIssuerSigningKey = true,
-
-                            ValidIssuer =
-                                jwtSettings.Issuer,
-
-                            ValidAudience =
-                                jwtSettings.Audience,
-
-                            IssuerSigningKey =
-                                new SymmetricSecurityKey(
-                                    Encoding.UTF8.GetBytes(
-                                        jwtSettings.SecretKey))
-                        };
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = jwtSettings.Issuer,
+                        ValidAudience = jwtSettings.Audience,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+                        ClockSkew = TimeSpan.FromDays(1)
+                    };
                 });
 
         services.AddAuthorization();
