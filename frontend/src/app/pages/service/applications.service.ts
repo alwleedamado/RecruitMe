@@ -1,9 +1,8 @@
-import { Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { DataService } from './DataService';
-import { ApplicationDto, CreateApplication } from '@/app/models/application.model';
-import { environment } from '@/environments/environment';
+import { ApplicationDto, SubmitApplication } from '@/app/models/application.model';
 import { CvUploadResponse } from '@/app/core/models/cv-upload.model';
 
 @Injectable()
@@ -13,7 +12,7 @@ export class ApplicationsService extends DataService<ApplicationDto> {
         super(httpClient);
     }
 
-    submitApplication(value: CreateApplication) {
+    submitApplication(value: SubmitApplication) {
         return this.httpClient.post(`${this.apiUrl}/${this.endpoint}/submit`, value);
     }
 

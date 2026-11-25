@@ -1,10 +1,8 @@
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { HrService } from '@/app/pages/service/hr.service';
 import { EntityCard } from '@/app/core/components/entity-card';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { HrModel } from '@/app/models/hr.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EntityField } from '@/app/core/components/entity-field';
 import { HrForm } from '@/app/pages/hr/hr-form';
@@ -30,17 +28,23 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
                             <span>Application #{{application()?.id}}</span>
                         </div>
-                        <div>
-                            <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true"
-                                      (click)="editApplication()" />
-                            <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true"
-                                      (click)="deleteApplication()" />
-                        </div>
+                            @if (isDraft()) {
+                                <div>
+                                        <p-button label="Submit" class="mr-2"
+                                                  (click)="submitApplication()" />
+                                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true"
+                                              (click)="editApplication()" />
+                                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true"
+                                              (click)="deleteApplication()" />
+                                </div>
+                            }
                     </div>
 
                     <div class="grid grid-cols-12 gap-6">
                         <app-entity-field class="col-span-6" name="Titile"
                                           [value]="application()?.jobPosting?.title"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Status"
+                                          [value]="application()?.status"></app-entity-field>
                         <app-entity-field class="col-span-6" name="Job Type"
                                           [value]="application()?.jobPosting?.jobType"></app-entity-field>
                         <app-entity-field class="col-span-6" name="Applicant Name"
@@ -156,7 +160,15 @@ export class ApplicationDetails implements OnInit, OnDestroy {
     }
 
     protected async goBack() {
-        await this.router.navigate(['job-postings']);
+        await this.router.navigate(['dashboard', 'job-postings']);
+    }
+
+    protected submitApplication() {
+        this.applicationService.submitApplication({id: this.application()?.id!}).subscribe(_ => {})
+    }
+
+    protected isDraft() {
+        return this.application()?.status === ApplicationStatus.Draft;
     }
 
     ngOnDestroy(): void {

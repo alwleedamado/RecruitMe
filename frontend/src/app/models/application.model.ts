@@ -11,8 +11,8 @@ export interface ApplicationDto {
     cvUrl: string;
 }
 
-export interface CreateApplication {
-    jobId: number;
+export interface SubmitApplication {
+    id: number;
 }
 
 export enum ApplicationStatus {

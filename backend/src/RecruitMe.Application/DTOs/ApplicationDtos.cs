@@ -28,3 +28,8 @@ public class UpdateApplicationRequest
     public int Id { get; set; }
     public required string CvUrl { get; set; }
 }
+
+public class SubmitApplication
+{
+    public int Id { get; set; }
+}

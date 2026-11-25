@@ -67,23 +67,23 @@ public class ApplicationController(IApplicationService applicationService,
         return NoContent();
     }
 
-    [HttpPost("{id:int}/submit")]
+    [HttpPost("submit")]
     [Authorize(Roles = Roles.Applicant)]
-    public async Task<IActionResult> SubmitApplication(int id, CancellationToken ct)
+    public async Task<IActionResult> SubmitApplication([FromBody] SubmitApplication dto, CancellationToken ct)
     {
-        await applicationService.SubmitApplicationAsync(id, ct);
+        await applicationService.SubmitApplicationAsync(dto.Id, ct);
         return NoContent();
     }
 
-    [HttpPost]
+    [HttpPost("uploadCv")]
     [Authorize(Roles = Roles.Applicant)]
     [RequestSizeLimit(52_428_800)]
     [RequestFormLimits(MultipartBodyLengthLimit = 52_428_800)]
-    public async Task<IActionResult> UploadCv(IFormFile file, CancellationToken ct)
+    public async Task<IActionResult> UploadCv(IFormFile cv, CancellationToken ct)
     {
-        if (file is null || file.Length == 0)
+        if (cv is null || cv.Length == 0)
             return BadRequest("No file was uploaded");
-        var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant();
+        var ext = Path.GetExtension(cv.FileName)?.ToLowerInvariant();
         if (ext is null)
             return BadRequest("Only pdfs are allowed");
         var path = Path.Combine(environment.ContentRootPath, "cvs")!;
@@ -91,7 +91,7 @@ public class ApplicationController(IApplicationService applicationService,
         var newFilename = $"{fileId}{ext}";
         var newFilePath = Path.Combine(path, newFilename);
         await using var stream = new FileStream(newFilePath, FileMode.Create);
-        await file.CopyToAsync(stream, ct);
+        await cv.CopyToAsync(stream, ct);
         return Ok(new {
             Url = $"cvs/{newFilename}"
         });

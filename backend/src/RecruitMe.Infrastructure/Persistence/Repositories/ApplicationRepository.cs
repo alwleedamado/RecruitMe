@@ -43,6 +43,7 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories
                                 join user in Context.Users on applicant.IdentityId equals user.Id
                                 select new ApplicationDto
                                 {
+                                    Id = application.Id,
                                     JobId = application.JobId,
                                     JobPosting = new JobPostingDto
                                     {
@@ -68,6 +69,7 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories
                                 join user in Context.Users on applicant.IdentityId equals user.Id
                                 select new ApplicationDto
                                 {
+                                    Id = application.Id,
                                     JobId = application.JobId,
                                     JobPosting = new JobPostingDto
                                     {

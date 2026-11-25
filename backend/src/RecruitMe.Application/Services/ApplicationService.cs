@@ -26,6 +26,8 @@ namespace RecruitMe.Application.Services
             var applicant = await GetApplicantAsync(ct);
             var mapped = mapper.Map<ApplicationEntity>(request);
             mapped.CreatedBy = _currentUserService.UserId!;
+            mapped.CreatedAt = DateTime.Now;
+            mapped.Status = ApplicationStatus.Draft;
             applicant.Applications.Add(mapped);
             await _unitOfWork.SaveChangesAsync(ct);
             var ret = mapper.Map<ApplicationDto>(mapped);
@@ -59,26 +61,33 @@ namespace RecruitMe.Application.Services
             var application = await _unitOfWork.ApplicationRepository.GetByIdAsync(id)
                 ?? throw new ArgumentNullException($"Application with id({id}) not found.");
             application.Status = ApplicationStatus.Rejected;
+            application.UpdatedAt = DateTime.Now;
             await _unitOfWork.SaveChangesAsync(ct);
         }
 
         public async Task UpdateApplicationAsync(UpdateApplicationRequest request, CancellationToken ct)
         {
             var applicant = await GetApplicantAsync(ct);
-            var application = await _unitOfWork.ApplicationRepository.GetByApplicantId(applicant.Id, request.Id);
-            if (application == null || application.Status != ApplicationStatus.Draft)
-                throw new InvalidOperationException("Application should be in the draft state to edited.");
-            mapper.Map(request, application);
+             var application = await _unitOfWork.ApplicationRepository.GetByIdAsync(request.Id)
+                ?? throw new InvalidOperationException($"Application with id({request.Id}) not found");
+            if (application.ApplicantId != applicant.Id)
+                throw new InvalidOperationException("Not Allowed");
+                mapper.Map(request, application);
             await _unitOfWork.SaveChangesAsync(ct);
         }
 
         public async Task SubmitApplicationAsync(int id,  CancellationToken ct)
         {
             var applicant = await GetApplicantAsync(ct);
-            var application = await _unitOfWork.ApplicationRepository.GetByApplicantId(applicant.Id, id);
-            if (application == null || application.Status != ApplicationStatus.Draft)
+            var application = await _unitOfWork.ApplicationRepository.GetByIdAsync(id)
+                ?? throw new InvalidOperationException($"Application with id({id}) not found");
+            if (application.ApplicantId != applicant.Id)
+                throw new InvalidOperationException("Not Allowed");
+            if (application.Status != ApplicationStatus.Draft)
                 throw new InvalidOperationException("Application should be in the draft state to submited.");
             application.Status = ApplicationStatus.Submited;
+            application.UpdatedAt = DateTime.Now;
+            application.UpdatedBy = applicant.IdentityId;
             await _unitOfWork.SaveChangesAsync(ct);
         }
 
