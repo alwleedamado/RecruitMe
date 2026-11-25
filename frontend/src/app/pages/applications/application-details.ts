@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { HrService } from '@/app/pages/service/hr.service';
 import { EntityCard } from '@/app/core/components/entity-card';
 import { CommonModule } from '@angular/common';
@@ -12,6 +12,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { DialogModule } from 'primeng/dialog';
 import { ApplicationsService } from '../service/applications.service';
 import { ApplicationDto, ApplicationStatus } from '@/app/models/application.model';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
     selector: 'app-application-details',
@@ -48,35 +49,70 @@ import { ApplicationDto, ApplicationStatus } from '@/app/models/application.mode
                                           [value]="application()?.applicantEmail"></app-entity-field>
 
                     </div>
+
+                    <div>
+                        @if (this.cvUrl()) {
+                            <iframe
+                                [src]="this.cvUrl()"
+                                title="CV Preview"
+                                style="width: 80%; height: 80vh; border: 0;margin-top: 4rem;"></iframe>
+                        }
+                    </div>
                 </div>
             } @else {
                 <div></div>
             }
         </app-entity-card> `
 })
-export class ApplicationDetails implements OnInit {
+export class ApplicationDetails implements OnInit, OnDestroy {
     private applicationService = inject(ApplicationsService);
     private confirmationService = inject(ConfirmationService);
     private messageService = inject(MessageService);
     private activatedRoute = inject(ActivatedRoute);
     private dialog = inject(DialogService);
     private router = inject(Router);
+    private santizer = inject(DomSanitizer);
 
-    application = signal<ApplicationDto | null>(null);
+    protected application = signal<ApplicationDto | null>(null);
+    protected cvUrl = signal<SafeResourceUrl | null>(null);
+    private objectUrl: string | null = null;
 
     ngOnInit() {
         const id = Number.parseInt(this.activatedRoute.snapshot.paramMap.get('id')!, 10);
         this.applicationService.getById(id).subscribe((value) => {
             this.application.set(value);
-            console.log("applicaiton", value)
+            this.loadCv();
         });
     }
 
+    loadCv() {
+        this.releasePdf();
+
+        const uri = this.application()?.cvUrl;
+        if (uri) {
+            this.applicationService.getCv(uri).subscribe({
+                next: (value) => {
+                    this.objectUrl = URL.createObjectURL(value);
+                    this.cvUrl.set(this.santizer.bypassSecurityTrustResourceUrl(this.objectUrl));
+                },
+                error: (err) => console.error(err)
+            })
+        }
+    }
+
+    releasePdf() {
+        this.cvUrl.set(null);
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+            this.objectUrl = null;
+        }
+    }
+
     deleteApplication() {
-        if (this.application()?.status !== ApplicationStatus.Draft){
+        if (this.application()?.status !== ApplicationStatus.Draft) {
             this.messageService.add({
-                text: "Cannot delete application after submission",
-                severity: "error"
+                text: 'Cannot delete application after submission',
+                severity: 'danger'
             });
         } else {
             this.confirmationService.confirm({
@@ -109,6 +145,7 @@ export class ApplicationDetails implements OnInit {
                 if (value) {
                     this.applicationService.update(this.application()?.id!, value);
                     this.application.set(value);
+                    this.loadCv();
                 }
             });
         }
@@ -119,6 +156,10 @@ export class ApplicationDetails implements OnInit {
     }
 
     protected async goBack() {
-        await this.router.navigate([ 'job-postings']);
+        await this.router.navigate(['job-postings']);
+    }
+
+    ngOnDestroy(): void {
+        this.releasePdf();
     }
 }

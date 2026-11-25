@@ -8,6 +8,7 @@ export interface ApplicationDto {
     jobId: number;
     jobPosting: JobPostingDto;
     status: ApplicationStatus;
+    cvUrl: string;
 }
 
 export interface CreateApplication {

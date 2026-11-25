@@ -23,4 +23,8 @@ export class ApplicationsService extends DataService<ApplicationDto> {
             observe: 'events'
         });
     }
+
+    getCv(uri: string) {
+        return this.httpClient.get(`${this.apiUrl}/${uri}`, { responseType: 'blob'});
+    }
 }
