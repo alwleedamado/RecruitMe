@@ -24,6 +24,8 @@ namespace RecruitMe.Application.Services
         public async Task<ApplicationDto> CreateApplicationAsync(CreateApplication request, CancellationToken ct)
         {
             var applicant = await GetApplicantAsync(ct);
+            if (applicant.Applications.Any(x => x.JobId == request.JobId))
+                throw new InvalidOperationException("Cannot apply to the same job twice");
             var mapped = mapper.Map<ApplicationEntity>(request);
             mapped.CreatedBy = _currentUserService.UserId!;
             mapped.CreatedAt = DateTime.Now;
@@ -52,7 +54,7 @@ namespace RecruitMe.Application.Services
 
         public async Task<List<ApplicationDto>> GetApplicationsAsync(CancellationToken ct)
         {
-            var applications = await _unitOfWork.ApplicationRepository.GetApplictionsAsync();
+            var applications = await _unitOfWork.ApplicationRepository.GetSumbitedApplicationsAsync();
             return mapper.Map<List<ApplicationDto>>(applications);
         }
 

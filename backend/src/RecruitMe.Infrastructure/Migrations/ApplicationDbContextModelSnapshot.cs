@@ -405,7 +405,7 @@ namespace RecruitMe.Infrastructure.Migrations
                     b.HasIndex("Title")
                         .IsUnique();
 
-                    b.ToTable("JobPosts");
+                    b.ToTable("Jobs", (string)null);
                 });
 
             modelBuilder.Entity("RecruitMe.Domain.Entities.Skill", b =>

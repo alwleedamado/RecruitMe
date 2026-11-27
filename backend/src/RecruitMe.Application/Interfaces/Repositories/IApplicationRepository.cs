@@ -6,7 +6,7 @@ namespace RecruitMe.Application.Interfaces.Repositories
     public interface IApplicationRepository : IRepository<ApplicationEntity>
     {
         Task<List<ApplicationDto>> GetApplicationsByIndentity(string identityId);
-        Task<List<ApplicationDto>> GetApplictionsAsync();
+        Task<List<ApplicationDto>> GetSumbitedApplicationsAsync();
         Task<ApplicationDto?> GetByApplicantId(int applicantId, int applicationId);
     }
 }

@@ -36,9 +36,9 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories
             return await applications.ToListAsync();
         }
 
-        public async Task<List<ApplicationDto>> GetApplictionsAsync()
+        public async Task<List<ApplicationDto>> GetSumbitedApplicationsAsync()
         {
-                 var applications = from application in Context.Applications
+                 var applications = from application in Context.Applications.Where(x => x.Status == ApplicationStatus.Submited)
                                 join applicant in Context.Applicants on application.ApplicantId equals applicant.Id
                                 join user in Context.Users on applicant.IdentityId equals user.Id
                                 select new ApplicationDto

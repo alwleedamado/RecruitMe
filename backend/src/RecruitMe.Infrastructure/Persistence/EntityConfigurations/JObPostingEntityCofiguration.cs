@@ -8,6 +8,7 @@ public class JObPostingEntityCofiguration : IEntityTypeConfiguration<JobPosting>
 {
     public void Configure(EntityTypeBuilder<JobPosting> builder)
     {
+        builder.ToTable("Jobs");
         builder.HasIndex(x => x.Title)
             .IsUnique();
         builder.Property(x => x.Title)

@@ -21,7 +21,7 @@ import { HttpEvent, HttpEventType } from '@angular/common/http';
             <div class="grid grid-cols-6 gap-6" [formGroup]="form">
                 <div class="col-span-12">
                     <label for="name" class="block font-bold mb-3">Job Posting</label>
-                    <p-select [options]="jobs()" optionLabel="title" formControlName="jobId" fluid></p-select>
+                    <p-select [options]="jobs()" optionLabel="title" optionValue="id" formControlName="jobId" fluid></p-select>
                     @if (form.controls['jobId'].touched && form.controls['jobId'].hasError('required')) {
                         <small class="text-red-500">Job is required.</small>
                     }
@@ -30,18 +30,21 @@ import { HttpEvent, HttpEventType } from '@angular/common/http';
                 <div class="col-span-12">
                     <input type="file" #fileInput (change)="onFileChange($event)" hidden />
                     <p-button severity="secondary" (click)="fileInput.click()" label="Uplad CV" />
+                        @if (fileName()) {
+                            <span>{{ fileName() }}</span>
+                        }
+                        @if (progress()) {
+                            <span>{{ progress() }}%</span>
+                        }
+                        @if (form.controls['cvUrl'].touched && form.controls['cvUrl'].hasError('required')) {
+                            <small class="text-red-500">JCv required.</small>
+                        }
                 </div>
             </div>
 
             <div class="flex flex-row-reverse">
                 <p-button label="Cancel" icon="pi pi-times" text (click)="cancel()" />
                 <p-button label="Save" icon="pi pi-check" (click)="save()" />
-                @if (fileName()) {
-                    <span>{{ fileName() }}</span>
-                }
-                @if (progress()) {
-                    <span>{{ progress() }}%</span>
-                }
             </div>
         </div>
     `
@@ -70,7 +73,7 @@ export class ApplicationForm implements OnInit {
             cvUrl: ['', Validators.required]
         });
         if (data) {
-            this.form.patchValue({ ...data });
+            this.form.patchValue(data);
         }
     }
 
@@ -82,7 +85,7 @@ export class ApplicationForm implements OnInit {
     save() {
         if (!this.form.invalid) {
             let value = this.form.value;
-            value = { ...value, jobId: value.jobId.id };
+
             if (!this.isEditing)
                 this.applicationService.create(value).subscribe(() => {
                     this.ref.close(value);

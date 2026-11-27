@@ -11,7 +11,7 @@ import { JobPostingService } from '@/app/pages/service/jobPosting.service';
 import { JobPostingDto } from '@/app/models/jobPosting.model';
 import { JobPostingFrom } from '@/app/pages/jobpostings/job-postings-form';
 import { RequiresPermission } from '@/app/core/directives/requires-permission';
-import { ApplicationForm } from '@/app/pages/applications/application-form';
+import { ApplyToJobForm } from './apply-to-job-form';
 
 @Component({
     selector: 'app-job-postings-details',
@@ -36,7 +36,7 @@ import { ApplicationForm } from '@/app/pages/applications/application-form';
                                           (click)="deleteEmployee()" />
                             </div>
                             <div *requires="['Applicant']">
-                                <p-button icon="pi pi-pencil" label="Apply" class="mr-2" (click)="apply()" />
+                                <p-button label="Apply" class="mr-2" (click)="apply()" />
                             </div>
                         </div>
 
@@ -121,9 +121,9 @@ export class JobPostingDetails implements OnInit {
     }
 
     protected apply(): void {
-        const ref = this.dialog.open(ApplicationForm, {
-            header: 'Edit Job Posting',
-            data: { jobId: this.jobPosting()?.id },
+        const ref = this.dialog.open(ApplyToJobForm, {
+            header: 'Apply to job',
+            data: { id: this.jobPosting()?.id },
             closable: true,
             dismissableMask: false,
             modal: true
