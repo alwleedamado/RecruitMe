@@ -9,7 +9,7 @@ export interface ApplicantDto {
     fullName: string;
     email: string;
     workExperiences: WorkExperienceDto[];
-    skills: string[];
+    skills: SkillDto[];
 }
 
 export interface WorkExperienceDto {
@@ -19,4 +19,15 @@ export interface WorkExperienceDto {
     startDate?: string;
     endDate?: string;
     applicantId: number;
+}
+
+export interface  SkillDto {
+    id: number;
+    applicantId: number;
+    skillName: string;
+}
+
+export interface  XpAndSkillsDto {
+    skills: SkillDto[];
+    workExperiences: WorkExperienceDto[];
 }

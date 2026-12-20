@@ -19,7 +19,8 @@ public class ApplicationController(IApplicationService applicationService,
         if (currentUserService.IsInRole(Roles.Applicant))
         {
             applications = await applicationService.GetApplicationsForApplicaAsync(ct);
-        } else
+        }
+        else
         {
             applications = await applicationService.GetApplicationsAsync(ct);
         }
@@ -29,7 +30,15 @@ public class ApplicationController(IApplicationService applicationService,
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetApplication(int id, CancellationToken ct)
     {
-        var application = await applicationService.GetApplicationByIdAsync(id, ct);
+        ApplicationDto? application = null;
+        if (currentUserService.IsInRole(Roles.Applicant))
+        {
+            application = await applicationService.GetByIdForApplicantAsync(id, ct);
+        }
+        else
+        {
+            application = await applicationService.GetApplicationByIdAsync(id, ct);
+        }
         return Ok(application);
     }
 
@@ -49,11 +58,11 @@ public class ApplicationController(IApplicationService applicationService,
         return Ok();
     }
 
-    [HttpPost("{id:int}/reject")]
-    [Authorize(Roles = Roles.HR)]
-    public async Task<IActionResult> RejectApplication(int id, CancellationToken ct)
+    [HttpPost("reject")]
+    [Authorize(Roles = $"{Roles.HR}, {Roles.Admin}")]
+    public async Task<IActionResult> RejectApplication(ApplicationCommand request, CancellationToken ct)
     {
-        await applicationService.RejectApplicationAsync(id, ct);
+        await applicationService.RejectApplicationAsync(request.Id, ct);
         return Ok();
     }
 
@@ -69,7 +78,7 @@ public class ApplicationController(IApplicationService applicationService,
 
     [HttpPost("submit")]
     [Authorize(Roles = Roles.Applicant)]
-    public async Task<IActionResult> SubmitApplication([FromBody] SubmitApplication dto, CancellationToken ct)
+    public async Task<IActionResult> SubmitApplication([FromBody] ApplicationCommand dto, CancellationToken ct)
     {
         await applicationService.SubmitApplicationAsync(dto.Id, ct);
         return NoContent();
@@ -92,7 +101,8 @@ public class ApplicationController(IApplicationService applicationService,
         var newFilePath = Path.Combine(path, newFilename);
         await using var stream = new FileStream(newFilePath, FileMode.Create);
         await cv.CopyToAsync(stream, ct);
-        return Ok(new {
+        return Ok(new
+        {
             Url = $"cvs/{newFilename}"
         });
     }

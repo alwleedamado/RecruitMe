@@ -10,17 +10,16 @@ namespace RecruitMe.Api.Controllers;
 [Authorize]
 public class HrController(IHrService hrService) : ControllerBase
 {
-    [HttpGet("")]
+    [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var ret = await hrService.GetAllAsync(cancellationToken);
         return Ok(ret);
     }
+
+    [HttpPost]
     [Authorize(Roles = "Admin")]
-    [HttpPost()]
-    public async Task<ActionResult> Create(
-        RegisterHrRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult> Create(RegisterHrRequest request, CancellationToken cancellationToken)
     {
         var dto = await hrService.CreateHrAsync(request, cancellationToken);
         return Ok(dto);
@@ -40,5 +39,12 @@ public class HrController(IHrService hrService) : ControllerBase
             return BadRequest();
         await hrService.UpdateEmployee(hr, ct);
         return NoContent();
+    }
+
+    [HttpGet("identity/{identityId}")]
+    public async Task<IActionResult> GetByIdentity(string identityId, CancellationToken ct)
+    {
+        var employee = await hrService.GetByIdentityIdAsync(identityId, ct);
+        return Ok(employee);
     }
 }

@@ -9,7 +9,7 @@ import { SelectModule } from 'primeng/select';
 import { ApplicationsService } from '@/app/pages/service/applications.service';
 import { JobPostingService } from '@/app/pages/service/jobPosting.service';
 import { JobPostingDto } from '@/app/models/jobPosting.model';
-import { CvUploadResponse } from '@/app/core/models/cv-upload.model';
+import { CvUploadResponse } from '@/app/models/cv-upload.model';
 import { HttpEvent, HttpEventType } from '@angular/common/http';
 
 @Component({

@@ -5,13 +5,22 @@ import { computed, effect, inject, Injectable, OnInit, signal } from '@angular/c
 import { Router } from '@angular/router';
 import { catchError, map, Observable, tap } from 'rxjs';
 import { CreateApplicant } from '@/app/models/applicant.model';
+import { User } from '@/app/models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService implements OnInit {
     private token = signal(localStorage.getItem('token'));
+    public id = signal('');
     public fullName = signal('');
     public email = signal('');
-    private currentRoles = signal<string[]>([]);
+    public currentRoles = signal<string[]>([]);
+    
+    public user = computed(() => (<User>{
+        id: this.id(),
+        fullName: this.fullName(),
+        email: this.email(),
+        roles: this.currentRoles()
+    }));
 
     isAuthenticated = computed(() => !!this.token());
 
@@ -31,6 +40,7 @@ export class AuthService implements OnInit {
                         this.fullName.set(res.fullName);
                         this.currentRoles.set(res.roles);
                         this.email.set(res.email);
+                        this.id.set(res.id)
                     }
                 })
             )
@@ -64,6 +74,9 @@ export class AuthService implements OnInit {
         return this.token();
     }
 
+    me() {
+
+    }
     hasRoles(roles: string[]): boolean {
         const rs = this.currentRoles();
         console.log(this.currentRoles(), roles)

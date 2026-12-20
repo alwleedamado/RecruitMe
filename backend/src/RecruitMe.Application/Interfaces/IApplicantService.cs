@@ -8,11 +8,15 @@ namespace RecruitMe.Application.Interfaces
 {
     public interface IApplicantService
     {
-        Task CreateApplicantAsync(CreateApplicant request, CancellationToken ct);
         Task<List<ApplicantDto>> GetAllApplicantsAsync(CancellationToken ct);
         Task<ApplicantDto?> GetApplicantByIdAsync(int id);
-        Task AddExperienceAsync(WorkExperienceDto workExperienceDto, CancellationToken ct);
-        Task DeleteExperience(int id, CancellationToken ct);
-        Task UpdateExperienceAsync(UpdateExperienceRequest workExperienceDto, CancellationToken ct);
+        Task<WorkExperienceDto> AddExperienceAsync(AddExperienceCommand cmd, CancellationToken ct);
+        Task<WorkExperienceDto> UpdateExperienceAsync(UpdateExperienceRequest workExperienceDto, CancellationToken ct);
+        Task DeleteWorkExperience(int id, CancellationToken ct);
+        Task<SkillDto> AddSkill(AddSkillCommand workExperienceDto, CancellationToken ct);
+        Task<SkillDto> UpdateSkill(SkillDto workExperienceDto, CancellationToken ct);
+        Task CreateApplicantAsync(CreateApplicant request, CancellationToken cancellationToken);
+        Task<ApplicantDto> GetByIdentityAsync(string identityId, CancellationToken ct);
+        Task DeleteSkillAsync(int id, CancellationToken ct);
     }
 }

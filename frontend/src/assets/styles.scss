@@ -2,3 +2,13 @@
 @use 'primeicons/primeicons.css';
 @use '@/assets/layout/layout.scss';
 @use '@/assets/demo/demo.scss';
+
+.entity-card {
+    max-width: 80%;
+}
+
+@media (max-widt: 991px) {
+    .entity-card {
+        max-width: 100%;
+    }
+}

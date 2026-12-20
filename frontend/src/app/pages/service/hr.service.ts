@@ -10,5 +10,8 @@ export class HrService extends DataService<HrModel> {
     constructor(httpClient: HttpClient) {
         super(httpClient);
     }
-    
+
+    getByIdentityId(identityId: string) {
+        return this.httpClient.get<HrModel>(`${this.endpoint}/identity/${identityId}`);
+    }
 }

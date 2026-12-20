@@ -38,7 +38,7 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories
 
         public async Task<List<ApplicationDto>> GetSumbitedApplicationsAsync()
         {
-                 var applications = from application in Context.Applications.Where(x => x.Status == ApplicationStatus.Submited)
+                 var applications = from application in Context.Applications.Where(x => x.Status != ApplicationStatus.Draft)
                                 join applicant in Context.Applicants on application.ApplicantId equals applicant.Id
                                 join user in Context.Users on applicant.IdentityId equals user.Id
                                 select new ApplicationDto
@@ -86,6 +86,32 @@ namespace RecruitMe.Infrastructure.Persistence.Repositories
                                     ApplicantEmail = user.Email!,
                                 };
             return await app.SingleOrDefaultAsync();
+        }
+
+        public async Task<ApplicationDto?> GetApplicationByIdAsync(int id, CancellationToken ct)
+        {
+             var app = from application in Context.Applications.Where(x => x.Id == id)
+                                join applicant in Context.Applicants on application.ApplicantId equals applicant.Id
+                                join user in Context.Users on applicant.IdentityId equals user.Id
+                                select new ApplicationDto
+                                {
+                                    Id = application.Id,
+                                    JobId = application.JobId,
+                                    JobPosting = new JobPostingDto
+                                    {
+                                        Id = application.JobPosting.Id,
+                                        Title = application.JobPosting.Title,
+                                        Description = application.JobPosting.Description,
+                                        Requirements = application.JobPosting.Requirements,
+                                        JobType = application.JobPosting.JobType,
+                                    },
+                                    Status = application.Status,
+                                    CvUrl = application.CvUrl,
+                                    ApplicantId = applicant.Id,
+                                    ApplicantName = user.FullName,
+                                    ApplicantEmail = user.Email!,
+                                };
+            return await app.SingleOrDefaultAsync(ct);
         }
     }
 }

@@ -29,7 +29,7 @@ public class UpdateApplicationRequest
     public required string CvUrl { get; set; }
 }
 
-public class SubmitApplication
+public class ApplicationCommand
 {
     public int Id { get; set; }
 }

@@ -1,4 +1,4 @@
-import { JobPostingDto } from "./jobPosting.model";
+import { JobPostingDto } from './jobPosting.model';
 
 export interface ApplicationDto {
     id: number;
@@ -16,8 +16,8 @@ export interface SubmitApplication {
 }
 
 export enum ApplicationStatus {
-    Draft,
-    Submited,
-    Accepted,
-    Rejected
+    Draft = "Draft",
+    Submited = "Submited",
+    Accepted = "Accepted",
+    Rejected = "Rejected"
 }

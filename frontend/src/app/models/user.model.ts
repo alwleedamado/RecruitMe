@@ -1,6 +1,6 @@
-export interface UserModel {
-    id: number;
+export interface User {
+    id: string;
     fullName: string;
     email: string;
-    role: string;
+    roles: string[];
 }

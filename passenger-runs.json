@@ -1,0 +1,30 @@
+{
+  "passengerRuns": 1,
+  "runs": [
+    {
+      "name": "Full stack (start)",
+      "parts": [
+        {
+          "script": "start",
+          "package": "frontend/package.json"
+        },
+        {
+          "project": "backend/src/RecruitMe.Api/RecruitMe.Api.csproj"
+        }
+      ]
+    },
+    {
+      "name": "Full Stack (Debug)",
+      "parts": [
+        {
+          "script": "start",
+          "package": "frontend/package.json"
+        },
+        {
+          "project": "backend/src/RecruitMe.Api/RecruitMe.Api.csproj",
+          "action": "startWithoutDebugging"
+        }
+      ]
+    }
+  ]
+}

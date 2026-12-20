@@ -70,6 +70,14 @@ export class LayoutService {
     private handleDarkModeTransition(config: LayoutConfig): void {
         const supportsViewTransition = 'startViewTransition' in document;
 
+        const prefersDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const savedColorMode = localStorage.getItem("theme");
+        if (prefersDarkMode && savedColorMode !== 'light') {
+            // workaround value changed after it is set
+            setTimeout(() => {
+                config.darkTheme = true;
+            }, 0)
+        }
         if (supportsViewTransition) {
             this.startViewTransition(config);
         } else {

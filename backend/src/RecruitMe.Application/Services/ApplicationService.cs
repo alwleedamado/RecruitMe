@@ -40,11 +40,13 @@ namespace RecruitMe.Application.Services
         {
             var application = await _unitOfWork.ApplicationRepository.GetByIdAsync(id)
                 ?? throw new ArgumentNullException($"Application with id({id}) not found.");
+            if (application.Status != ApplicationStatus.Draft)
+                throw new InvalidOperationException("You can only delete applications i n the draft stage");
             _unitOfWork.ApplicationRepository.Delete(application);
             await _unitOfWork.SaveChangesAsync(ct);
         }
 
-        public async Task<ApplicationDto> GetApplicationByIdAsync(int id, CancellationToken ct)
+        public async Task<ApplicationDto> GetByIdForApplicantAsync(int id, CancellationToken ct)
         {
             var applicant = await GetApplicantAsync(ct);
             var application = await _unitOfWork.ApplicationRepository.GetByApplicantId(applicant.Id, id);
@@ -62,6 +64,8 @@ namespace RecruitMe.Application.Services
         {
             var application = await _unitOfWork.ApplicationRepository.GetByIdAsync(id)
                 ?? throw new ArgumentNullException($"Application with id({id}) not found.");
+             if (application.Status != ApplicationStatus.Submited)
+                throw new InvalidOperationException("Application should be in the submited state to reject it.");
             application.Status = ApplicationStatus.Rejected;
             application.UpdatedAt = DateTime.Now;
             await _unitOfWork.SaveChangesAsync(ct);
@@ -74,7 +78,7 @@ namespace RecruitMe.Application.Services
                 ?? throw new InvalidOperationException($"Application with id({request.Id}) not found");
             if (application.ApplicantId != applicant.Id)
                 throw new InvalidOperationException("Not Allowed");
-                mapper.Map(request, application);
+            mapper.Map(request, application);
             await _unitOfWork.SaveChangesAsync(ct);
         }
 
@@ -98,6 +102,12 @@ namespace RecruitMe.Application.Services
             var identityId = _currentUserService.UserId!;
             var applications = await _unitOfWork.ApplicationRepository.GetApplicationsByIndentity(identityId);
             return applications;
+        }
+
+        public async Task<ApplicationDto?> GetApplicationByIdAsync(int id, CancellationToken ct)
+        {
+            var application = await _unitOfWork.ApplicationRepository.GetApplicationByIdAsync(id, ct);
+            return application;
         }
     }
 }

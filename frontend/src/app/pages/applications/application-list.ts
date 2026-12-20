@@ -23,6 +23,7 @@ import { ApplicationDto } from '@/app/models/application.model';
 import { ApplicationsService } from '@/app/pages/service/applications.service';
 import { ApplicationForm } from '@/app/pages/applications/application-form';
 import { DialogService } from 'primeng/dynamicdialog';
+import { RequiresPermission } from '@/app/core/directives/requires-permission';
 
 @Component({
     selector: 'app-applications',
@@ -46,10 +47,11 @@ import { DialogService } from 'primeng/dynamicdialog';
         TagModule,
         InputIconModule,
         IconFieldModule,
-        ConfirmDialogModule
+        ConfirmDialogModule,
+        RequiresPermission
     ],
     template: `
-        <p-toolbar class="mb-6">
+        <p-toolbar *requires="['Applicant']" class="mb-6">
             <ng-template #start>
                 <p-button label="New" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="apply()" />
             </ng-template>
@@ -83,7 +85,7 @@ import { DialogService } from 'primeng/dynamicdialog';
                     <th style="width: 3rem">
                         <p-tableHeaderCheckbox />
                     </th>
-                    <th style="min-width: 16rem">ID</th>
+                    <th style="width: 1rem">ID</th>
                     <th pSortableColumn="name" style="min-width:16rem">
                         Job Title
                         <p-sortIcon field="jobTitle" />
@@ -91,6 +93,10 @@ import { DialogService } from 'primeng/dynamicdialog';
                     <th>
                         Applicant Name
                         <p-sortIcon field="applicationName" />
+                    </th>
+                    <th>
+                        Status
+                        <p-sortIcon field="status" />
                     </th>
                     <th style="min-width: 12rem"></th>
                 </tr>
@@ -100,9 +106,10 @@ import { DialogService } from 'primeng/dynamicdialog';
                     <td style="width: 3rem">
                         <p-tableCheckbox [value]="application" />
                     </td>
-                    <td style="min-width: 16rem">{{ application.id }}</td>
+                    <td style="width: 1rem">{{ application.id }}</td>
                     <td style="min-width: 16rem">{{ application.jobPosting.title }}</td>
                     <td>{{ application.applicantName }}</td>
+                    <td>{{ application.status }}</td>
                     <td>
                         <p-button icon="pi pi-eye" class="mr-2" [rounded]="true" [outlined]="true" (click)="viewApplication(application.id)" />
                     </td>
@@ -143,6 +150,6 @@ export class ApplicationList implements OnInit {
             dismissableMask: false,
             modal: true
         });
-        ref?.onClose.subscribe(_ => this.ngOnInit())
+        ref?.onClose.subscribe((_) => this.ngOnInit());
     }
 }

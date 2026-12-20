@@ -27,11 +27,18 @@ public class ApplicantController(IApplicantService applicantService, IApplicatio
         return Ok(applicant);
     }
 
+    [HttpGet("identity/{identityId}")]
+    public async Task<IActionResult> GetByIdentityAsync(string identityId, CancellationToken ct)
+    {
+        var applicant = await applicantService.GetByIdentityAsync(identityId, ct);
+        return Ok(applicant);
+    }
+
     [HttpPost("experiences")]
     [Authorize(Roles = Roles.Applicant)]
-    public async Task<IActionResult> AddWorkExperience([FromBody] WorkExperienceDto workExperienceDto, CancellationToken ct)
+    public async Task<IActionResult> AddWorkExperience([FromBody] AddExperienceCommand cmd, CancellationToken ct)
     {
-        await applicantService.AddExperienceAsync(workExperienceDto, ct);
+        await applicantService.AddExperienceAsync(cmd, ct);
         return Ok();
     }
 
@@ -45,11 +52,37 @@ public class ApplicantController(IApplicantService applicantService, IApplicatio
         return Ok();
     }
 
-    [HttpDelete("{id}/experiences")]
+    [HttpDelete("experiences")]
     [Authorize(Roles = Roles.Applicant)]
     public async Task<IActionResult> DeleteWorkExperience(int id, CancellationToken ct)
     {
-        await applicantService.DeleteExperience(id, ct);
+        await applicantService.DeleteWorkExperience(id, ct);
         return Ok();
-    }    
+    }
+
+    [HttpPost("skills")]
+    [Authorize(Roles = Roles.Applicant)]
+    public async Task<IActionResult> AddSkill([FromBody] AddSkillCommand command, CancellationToken ct)
+    {
+        await applicantService.AddSkill(command, ct);
+        return Ok();
+    }
+
+    [HttpPut("skills/{id:int}")]
+    [Authorize(Roles = Roles.Applicant)]
+    public async Task<IActionResult> UpdateSkill(int id, [FromBody] SkillDto workExperienceDto, CancellationToken ct)
+    {
+        if (id != workExperienceDto.Id)
+            return BadRequest();
+        await applicantService.UpdateSkill(workExperienceDto, ct);
+        return Ok();
+    }
+
+    [HttpDelete("skills/{id:int}")]
+    [Authorize(Roles = Roles.Applicant)]
+    public async Task<IActionResult> DeleteSkill(int id, CancellationToken ct)
+    {
+        await applicantService.DeleteSkillAsync(id, ct);
+        return Ok();
+    }
 }

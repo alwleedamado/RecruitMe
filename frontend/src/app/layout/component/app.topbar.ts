@@ -35,7 +35,7 @@ import { AuthService } from '@/app/core/services/auth.service';
                         />
                     </g>
                 </svg>
-                <span>SAKAI</span>
+                <span>Recruit Me</span>
             </a>
         </div>
 
@@ -45,17 +45,6 @@ import { AuthService } from '@/app/core/services/auth.service';
                     <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
                 </button>
                 <div class="relative">
-                    <button
-                        class="layout-topbar-action layout-topbar-action-highlight"
-                        pStyleClass="@next"
-                        enterFromClass="hidden"
-                        enterActiveClass="animate-scalein"
-                        leaveToClass="hidden"
-                        leaveActiveClass="animate-fadeout"
-                        [hideOnOutsideClick]="true"
-                    >
-                        <i class="pi pi-palette"></i>
-                    </button>
                     <app-configurator />
                 </div>
             </div>
@@ -66,18 +55,10 @@ import { AuthService } from '@/app/core/services/auth.service';
 
             <div class="layout-topbar-menu hidden lg:block">
                 <div class="layout-topbar-menu-content">
-                    <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-calendar"></i>
-                        <span>Calendar</span>
-                    </button>
-                    <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-inbox"></i>
-                        <span>Messages</span>
-                    </button>
                     <p-menu #menu [model]="items" [popup]="true" styleClass="w-40" />
                     <button type="button" class="layout-topbar-action" (click)="menu.toggle($event)">
                         <i class="pi pi-user"></i>
-                        <span>{{ authSErvice.fullName() }}</span>
+                        <span>{{ authService.fullName() }}</span>
                     </button>
                 </div>
             </div>
@@ -94,7 +75,7 @@ export class AppTopbar {
         }
     ];
 
-    authSErvice = inject(AuthService);
+    authService = inject(AuthService);
 
     layoutService = inject(LayoutService);
 
@@ -103,9 +84,10 @@ export class AppTopbar {
             ...state,
             darkTheme: !state.darkTheme
         }));
+        localStorage.setItem('theme', this.layoutService.isDarkTheme() ? 'dark' : 'light')
     }
 
     logout() {
-        this.authSErvice.logout();
+        this.authService.logout();
     }
 }

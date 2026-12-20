@@ -3,7 +3,7 @@ import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ApplicationsService } from '../service/applications.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpEvent, HttpEventType } from '@angular/common/http';
-import { CvUploadResponse } from '@/app/core/models/cv-upload.model';
+import { CvUploadResponse } from '@/app/models/cv-upload.model';
 import { ButtonModule } from 'primeng/button';
 import { CommonModule } from '@angular/common';
 import { MessageService } from 'primeng/api';

@@ -11,62 +11,60 @@ import { DialogModule } from 'primeng/dialog';
 import { ApplicationsService } from '../service/applications.service';
 import { ApplicationDto, ApplicationStatus } from '@/app/models/application.model';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ConfirmDialog, ConfirmDialogModule } from 'primeng/confirmdialog';
+import { RequiresPermission } from '@/app/core/directives/requires-permission';
+import { ApplicantXpCard } from '../applicant/ApplicantXpCard';
 
 @Component({
     selector: 'app-application-details',
     standalone: true,
-    imports: [CommonModule, ButtonModule, DialogModule, EntityCard, EntityField],
+    imports: [CommonModule, ButtonModule, DialogModule, ConfirmDialogModule, EntityCard, EntityField, ConfirmDialog, RequiresPermission, ApplicantXpCard],
     providers: [ConfirmationService, MessageService, DialogService, ApplicationsService],
     template: `
         <app-entity-card>
             @if (application()) {
-                <div class="flex flex-col gap-6">
-                    <div class="flex justify-between">
-                        <div>
-                            <p-button icon="pi pi-arrow-left" class="mr-2" [rounded]="true" [outlined]="true"
-                                      (click)="goBack()" />
+                <div #header class="flex justify-between">
+                    <div>
+                        <p-button icon="pi pi-arrow-left" class="mr-2" [rounded]="true" [outlined]="true" (click)="goBack()" />
 
-                            <span>Application #{{application()?.id}}</span>
+                        <span>Application #{{ application()?.id }}</span>
+                    </div>
+                    @if (isDraft()) {
+                        <div *requires="['Applicant']">
+                            <p-button label="Submit" class="mr-2" (click)="submitApplication()" />
+                            <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editApplication()" />
+                            <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteApplication()" />
                         </div>
-                            @if (isDraft()) {
-                                <div>
-                                        <p-button label="Submit" class="mr-2"
-                                                  (click)="submitApplication()" />
-                                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true"
-                                              (click)="editApplication()" />
-                                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true"
-                                              (click)="deleteApplication()" />
-                                </div>
-                            }
-                    </div>
-
+                    }
+                    @if (isSubmited()) {
+                        <div *requires="['Admin', 'HR']">
+                            <p-button label="Accept" class="mr-2" (click)="acceptApplication()" />
+                            <p-button label="Reject" severity="danger" [outlined]="true" (click)="rejectApplication()" />
+                        </div>
+                    }
+                </div>
+                <div class="flex flex-col gap-6">
                     <div class="grid grid-cols-12 gap-6">
-                        <app-entity-field class="col-span-6" name="Titile"
-                                          [value]="application()?.jobPosting?.title"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Status"
-                                          [value]="application()?.status"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Job Type"
-                                          [value]="application()?.jobPosting?.jobType"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Applicant Name"
-                                          [value]="application()?.applicantName"></app-entity-field>
-                        <app-entity-field class="col-span-6" name="Applicant Email"
-                                          [value]="application()?.applicantEmail"></app-entity-field>
-
+                        <app-entity-field class="col-span-6" name="Title" [value]="application()?.jobPosting?.title"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Status" [value]="application()?.status"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Job Type" [value]="application()?.jobPosting?.jobType"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Applicant Name" [value]="application()?.applicantName"></app-entity-field>
+                        <app-entity-field class="col-span-6" name="Applicant Email" [value]="application()?.applicantEmail"></app-entity-field>
                     </div>
-
+                    <app-applicant-xp-card [applicantId]="application()?.applicantId"/>
                     <div>
                         @if (this.cvUrl()) {
-                            <iframe
-                                [src]="this.cvUrl()"
-                                title="CV Preview"
-                                style="width: 80%; height: 80vh; border: 0;margin-top: 4rem;"></iframe>
+                            <iframe [src]="this.cvUrl()" title="CV Preview" style="width: 80%; height: 80vh; border: 0;margin-top: 4rem;"></iframe>
                         }
                     </div>
                 </div>
             } @else {
                 <div></div>
             }
-        </app-entity-card> `
+        </app-entity-card>
+
+        <p-confirm-dialog [style]="{ width: '450px' }"></p-confirm-dialog>
+    `
 })
 export class ApplicationDetails implements OnInit, OnDestroy {
     private applicationService = inject(ApplicationsService);
@@ -100,7 +98,7 @@ export class ApplicationDetails implements OnInit, OnDestroy {
                     this.cvUrl.set(this.santizer.bypassSecurityTrustResourceUrl(this.objectUrl));
                 },
                 error: (err) => console.error(err)
-            })
+            });
         }
     }
 
@@ -113,27 +111,65 @@ export class ApplicationDetails implements OnInit, OnDestroy {
     }
 
     deleteApplication() {
-        if (this.application()?.status !== ApplicationStatus.Draft) {
-            this.messageService.add({
-                text: 'Cannot delete application after submission',
-                severity: 'danger'
-            });
-        } else {
-            this.confirmationService.confirm({
-                message: 'Are you sure you want to delete ' + this.application()?.jobPosting.title + '?',
-                header: 'Confirm',
-                icon: 'pi pi-exclamation-triangle',
-                accept: () => {
-                    this.applicationService.delete(this.application()?.id!);
-                    this.messageService.add({
-                        severity: 'success',
-                        summary: 'Successful',
-                        detail: 'HrList Deleted',
-                        life: 3000
-                    });
-                }
-            });
-        }
+        this.confirmationService.confirm({
+            message: 'Are you sure you want to delete ' + this.application()?.jobPosting.title + '?',
+            header: 'Confirm',
+            icon: 'pi pi-exclamation-triangle',
+            accept: () => {
+                this.applicationService.delete(this.application()?.id!);
+                this.messageService.add({
+                    severity: 'success',
+                    summary: 'Successful',
+                    detail: 'Application Deleted',
+                    life: 3000
+                });
+            }
+        });
+    }
+
+    protected acceptApplication() {
+        this.applicationService.acceptApplication(this.application()?.id!).subscribe({
+            next: () => {
+                this.ngOnInit();
+            },
+            error: (err) => {
+                this.messageService.add({
+                    severity: 'danger',
+                    summary: 'Error',
+                    detail: `Failed to accept application: ${err.message}`,
+                    life: 3000
+                });
+            }
+        });
+    }
+
+    protected rejectApplication() {
+        this.confirmationService.confirm({
+            message: 'Are you sure you want to delete ' + this.application()?.jobPosting.title + '?',
+            header: 'Confirm',
+            icon: 'pi pi-exclamation-triangle',
+            accept: () => {
+                this.applicationService.rejectApplication({ id: this.application()?.id! }).subscribe({
+                    next: () => {
+                        this.ngOnInit();
+                    },
+                    error: (err) => {
+                        this.messageService.add({
+                            severity: 'danger',
+                            summary: 'Error',
+                            detail: `Failed to reject application: ${err.message}`,
+                            life: 3000
+                        });
+                    }
+                });
+                this.messageService.add({
+                    severity: 'success',
+                    summary: 'Successful',
+                    detail: 'Application Rejected',
+                    life: 3000
+                });
+            }
+        });
     }
 
     protected editApplication() {
@@ -160,15 +196,20 @@ export class ApplicationDetails implements OnInit, OnDestroy {
     }
 
     protected async goBack() {
-        await this.router.navigate(['dashboard', 'job-postings']);
+        await this.router.navigate(['dashboard', 'applications']);
     }
 
     protected submitApplication() {
-        this.applicationService.submitApplication({id: this.application()?.id!}).subscribe(_ => {})
+        this.applicationService.submitApplication({ id: this.application()?.id! }).subscribe((_) => {});
     }
 
     protected isDraft() {
         return this.application()?.status === ApplicationStatus.Draft;
+    }
+
+    protected isSubmited() {
+        console.log('fuck js', this.application(), this.application()?.status == ApplicationStatus.Submited);
+        return this.application()?.status === ApplicationStatus.Submited;
     }
 
     ngOnDestroy(): void {

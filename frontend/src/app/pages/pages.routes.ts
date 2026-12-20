@@ -10,6 +10,7 @@ import { ApplicantDetails } from '@/app/pages/applicant/applicant-details';
 import { Dashboard } from '@/app/pages/dashboard/dashboard';
 import { AuthGuard } from '@/app/core/gaurds/authGuard';
 import { ApplicationDetails } from './applications/application-details';
+import { Profile } from './profile/profile';
 
 export default [
     { path: '', component: Dashboard },
@@ -21,6 +22,7 @@ export default [
     { path: 'application-details/:id', component: ApplicationDetails },
     { path: 'job-postings', component: JobPostingsList },
     { path: 'job-postings-details/:id', component: JobPostingDetails },
+    { path: 'profile', component: Profile },
     { path: 'empty', component: Empty },
     { path: '**', redirectTo: '/notfound' }
 ] as Routes;

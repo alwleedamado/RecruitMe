@@ -10,15 +10,16 @@ public class MappingProfile : Profile
         CreateMap<Hr, HrDto>();
         CreateMap<UpdateHr, Hr>();
         CreateMap<JobPosting, JobPostingDto>();
-        CreateMap<Applicant, ApplicantDto>()
-            .ForMember(dest => dest.Skills, opt => opt.MapFrom(src => src.Skills.Select(s => s.SkillName)));
+        CreateMap<Applicant, ApplicantDto>();
         CreateMap<WorkExperience, WorkExperienceDto>();
-
+        CreateMap<AddExperienceCommand, WorkExperience>();
         CreateMap<CreateJobPosting, JobPosting>();
         CreateMap<JobPosting, JobPostingDto>();
 
         CreateMap<ApplicationEntity, ApplicationDto>();
         CreateMap<UpdateApplicationRequest, ApplicationEntity>();
         CreateMap<CreateApplication, ApplicationEntity>();
+
+        CreateMap<Skill, SkillDto>();
     }
 }
