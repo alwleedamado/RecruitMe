@@ -6,6 +6,7 @@ export interface JobPostingDto {
     jobType: string;
     location?: string;
     endsOn: Date;
+    createdAt: Date;
 }
 
 export interface CreateJobPosting {

@@ -31,20 +31,21 @@ export class AuthService implements OnInit {
 
     }
     public init() {
-        this.http
-            .get<LoginResponse>(`${environment.apiUrl}/auth/me`)
-            .pipe(
-                tap((res) => {
-                    console.log(res);
-                    if (!!res) {
-                        this.fullName.set(res.fullName);
-                        this.currentRoles.set(res.roles);
-                        this.email.set(res.email);
-                        this.id.set(res.id)
-                    }
-                })
-            )
-            .subscribe();
+        if (!!this.token()) {
+            this.http
+                .get<LoginResponse>(`${environment.apiUrl}/auth/me`)
+                .pipe(
+                    tap((res) => {
+                        if (!!res) {
+                            this.fullName.set(res.fullName);
+                            this.currentRoles.set(res.roles);
+                            this.email.set(res.email);
+                            this.id.set(res.id)
+                        }
+                    })
+                )
+                .subscribe();
+        }
     }
     login(email: string, password: string, rememberMe: boolean) {
         return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, password }).pipe(
@@ -58,7 +59,7 @@ export class AuthService implements OnInit {
             catchError((error: any) => {
                 this.token.set(null);
                 localStorage.clear();
-                console.error('Login failed:', error);
+                console.error('Login failed:', error);debugger
                 return this.router.navigate(['/auth/login']);
             })
         );

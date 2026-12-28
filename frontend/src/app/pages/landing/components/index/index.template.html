@@ -1,0 +1,27 @@
+<div class="pt-6 job-listing">
+    <div class="grid grid-cols-12 gap-8 jobs">
+        <div class="flex flex-col gap-8 col-span-8">
+            @for (item of jobPostings(); track $index) {
+            <article class="flex gap-4">
+                <div>
+                    <img class="bg-cover w-100"
+                        src="https://i0.wp.com/sudancareer.com/wp-content/uploads/2021/08/Danish-Refugee-Council-DRC.jpg?fit=850%2C451&ssl=1" />
+                </div>
+                <div class="flex flex-col">
+                    <a [href]="item.id">
+                    <h2>{{item.title}}</h2>
+                    </a>
+                    <small>{{item.createdAt}}</small>
+                    <p class="font-light">{{item.description}}</p>
+                </div>
+            </article>
+            }
+        </div>
+        <div class="flex flex-col col-span-3">
+            <div>
+                <input pInputText />
+                <p-button icon="pi pi-search"/>
+            </div>
+        </div>
+    </div>
+</div>
